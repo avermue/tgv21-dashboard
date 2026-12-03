@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Comparaison des abonnements Max Actif</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="page-max-actif">
+
+    <header>
+      <h1 id="titre-page">🚄 Comparaison des abonnements MAX ACTIF</h1>
+      <p>Prix SNCF, distance parcourue et nombre de trains par jour, au départ et à destination de Paris</p>
+      <a class="btn-entete btn-ponctualite" href="index.html">Ponctualité</a>
+    </header>
+
+    <main>
+
+      <!-- Barre de sélection : abonnement + gare parisienne -->
+      <nav id="barre-max-actif" aria-label="Choix de l'abonnement et de la gare parisienne">
+        <div class="groupe-filtre">
+          <span class="label-filtre">Abonnement :</span>
+          <div class="boutons-filtre" id="boutons-abonnement">
+            <button id="abo-actif" class="actif" onclick="changerAbonnement('actif')">MAX ACTIF</button>
+            <button id="abo-actifPlus" onclick="changerAbonnement('actifPlus')">MAX ACTIF+</button>
+          </div>
+        </div>
+        <div class="groupe-filtre">
+          <span class="label-filtre">Gare parisienne :</span>
+          <div class="boutons-filtre" id="boutons-gare"></div>
+        </div>
+        <p id="resume-abonnement" class="resume-abonnement"></p>
+      </nav>
+
+      <div id="zone-graphiques">
+
+        <div id="conteneur-graphiques">
+          <section class="graphique-section">
+            <h2>Prix au kilomètre</h2>
+            <p class="sous-titre">€ par mois pour 1 km de trajet · du moins intéressant (en haut) au plus intéressant</p>
+            <div class="boutons-liaison">
+              <button class="btn-export" onclick="exporterGraphiqueMA('prixKm', 'max-actif-prix-km')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
+            </div>
+            <div class="canvas-wrapper hauteur-libre" id="wrap-prixKm">
+              <canvas id="graph-prixKm"></canvas>
+            </div>
+          </section>
+
+          <section class="graphique-section">
+            <h2>Prix par train quotidien</h2>
+            <p class="sous-titre">€ par mois ÷ trains directs par jour (aller + retour) · du moins intéressant au plus intéressant</p>
+            <div class="boutons-liaison">
+              <button class="btn-export" onclick="exporterGraphiqueMA('prixTrain', 'max-actif-prix-train')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
+            </div>
+            <div class="canvas-wrapper hauteur-libre" id="wrap-prixTrain">
+              <canvas id="graph-prixTrain"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <div id="conteneur-graphiques-2">
+          <section class="graphique-section">
+            <h2>Nombre de trains directs par jour</h2>
+            <p class="sous-titre">Aller + retour · du moins fréquent (en haut) au plus fréquent</p>
+            <div class="boutons-liaison">
+              <button class="btn-export" onclick="exporterGraphiqueMA('trains', 'max-actif-trains-jour')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
+            </div>
+            <div class="canvas-wrapper hauteur-libre" id="wrap-trains">
+              <canvas id="graph-trains"></canvas>
+            </div>
+          </section>
+
+          <section class="graphique-section">
+            <h2>Prix mensuel</h2>
+            <p class="sous-titre">€ TTC par mois · du plus cher (en haut) au moins cher · infobulle : prix par trajet si le quota annuel est utilisé en entier</p>
+            <div class="boutons-liaison">
+              <button class="btn-export" onclick="exporterGraphiqueMA('prix', 'max-actif-prix-mensuel')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
+            </div>
+            <div class="canvas-wrapper hauteur-libre" id="wrap-prix">
+              <canvas id="graph-prix"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <div id="conteneur-graphiques-3">
+          <section class="graphique-section">
+            <h2>Prix mensuel en fonction de la distance</h2>
+            <p class="sous-titre">Chaque point est une liaison · plus un point est bas et à droite, plus le kilomètre est bon marché</p>
+            <div class="boutons-liaison">
+              <button class="btn-export" onclick="exporterGraphiqueMA('nuage', 'max-actif-prix-distance')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
+            </div>
+            <div class="canvas-wrapper">
+              <canvas id="graph-nuage"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <p class="legende-couleurs">
+          <span class="pastille pastille-principale"></span> Liaisons
+          <span class="pastille pastille-mise-en-avant"></span> <span id="legende-mises-en-avant"></span>
+        </p>
+
+      </div>
+
+    </main>
+
+    <!-- ============================================
+         PIED DE PAGE — INFORMATIONS DÉTAILLÉES
+         ============================================ -->
+    <footer id="infos-donnees">
+      <div class="footer-inner">
+
+        <h2>À propos des données</h2>
+
+        <div class="footer-grid">
+
+          <section class="footer-block">
+            <h3>💶 Prix</h3>
+            <p>Relevés le <strong id="info-date-releve">—</strong> sur le simulateur officiel
+              <a href="https://www.maxactif-tgvinoui.sncf/sncf-connect" target="_blank" rel="noopener noreferrer">maxactif-tgvinoui.sncf</a>,
+              en 2de classe, pour un abonnement débutant en <strong id="info-debut-validite">—</strong> (payeur particulier, engagement 12 mois).</p>
+            <p>Les prix sont identiques dans les deux sens (vérifié sur six liaisons).</p>
+            <p>MAX ACTIF : 250 réservations par an, du lundi au jeudi. MAX ACTIF+ : 450 réservations par an, 7 jours sur 7.</p>
+          </section>
+
+          <section class="footer-block">
+            <h3>🚆 Nombre de trains</h3>
+            <p>Horaires théoriques SNCF (GTFS, export du 3 décembre 2026), semaine type du 11 au 17 janvier 2027.</p>
+            <p>Trains directs <strong>TGV INOUI</strong> et <strong>TGV Lyria</strong>, avec montée autorisée à Paris et descente à destination (et inversement). Les trains couplés ne sont comptés qu'une fois.</p>
+            <p>Exclus : OUIGO, TER, Intercités (accès qui dépend des régions) et ICE / TGV franco-allemands (acceptation non confirmée).</p>
+            <p>MAX ACTIF : moyenne du lundi au jeudi. MAX ACTIF+ : moyenne sur 7 jours.</p>
+          </section>
+
+          <section class="footer-block">
+            <h3>📏 Distance</h3>
+            <p>Distance parcourue sur les voies, calculée avec
+              <a href="https://routing.openrailrouting.org/" target="_blank" rel="noopener noreferrer">OpenRailRouting</a>
+              (données OpenStreetMap), en passant par les arrêts du train le plus direct.</p>
+            <p>Exception : Belfort-Montbéliard TGV, où le calcul n'est pas fiable ; la distance SNCF (449 km) est retenue.</p>
+          </section>
+
+          <section class="footer-block footer-block-large">
+            <h3>📊 Calculs effectués</h3>
+            <h4>Prix au kilomètre</h4>
+            <p><code>prix mensuel / distance</code>. Un abonnement cher sur une liaison courte ressort en haut.</p>
+            <h4>Prix par train quotidien</h4>
+            <p><code>prix mensuel / (trains par jour depuis Paris + trains par jour vers Paris)</code>. Mesure le choix d'horaires offert pour le prix payé. Les liaisons sans train direct sont exclues.</p>
+            <h4>Prix par trajet (infobulle du prix mensuel)</h4>
+            <p><code>prix mensuel × 12 / quota annuel</code> (250 pour MAX ACTIF, 450 pour MAX ACTIF+) : coût d'un trajet si toutes les réservations sont utilisées.</p>
+          </section>
+
+          <section class="footer-block">
+            <h3>⚠ Limites</h3>
+            <ul>
+              <li>Instantané daté : les prix et les horaires évoluent (révision des prix au 1er avril 2026, changements de service).</li>
+              <li>Les gares équivalentes prévues par les CGV (ex. Lyon Part-Dieu / Perrache / Saint-Exupéry) ne sont pas cumulées.</li>
+              <li>Ruffec : proposé en MAX ACTIF+, mais aucun TGV direct dans les horaires étudiés.</li>
+            </ul>
+          </section>
+
+        </div>
+
+        <p class="footer-bas">
+          Tableau de bord personnel. Contrairement à la page de ponctualité, ces données ne viennent pas d'une API en direct : il s'agit d'un relevé figé, daté ci-dessus.
+        </p>
+
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="maxactif-donnees.js"></script>
+    <script src="maxactif.js"></script>
+
+  </body>
+</html>
