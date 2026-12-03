@@ -28,7 +28,10 @@ Répertoire local : `~/codium/tgv21-dashboard`
 tgv21-dashboard/
 ├── index.html   — structure HTML, boutons, canvas, pied de page
 ├── script.js    — chargement API, calculs, Chart.js, export JPG
-├── style.css    — mise en page, responsive, variables CSS
+├── style.css    — mise en page, responsive, variables CSS (communes aux deux pages)
+├── maxactif.html        — page « Comparaison des abonnements Max Actif »
+├── maxactif.js          — graphiques de la page Max Actif
+├── maxactif-donnees.js  — relevé figé des prix, trains et distances (Max Actif)
 └── CLAUDE.md    — ce fichier
 ```
 
@@ -162,3 +165,42 @@ Le dataset SNCF `regularite-mensuelle-tgv-aqst` ne mesure **pas l'expérience vo
 - ✅ Factorisation des 4 graphiques en un dispatcher générique
 - ✅ Responsive mobile complet
 - ✅ Footer avec sources, calculs détaillés, dates dynamiques
+
+---
+
+## Page Max Actif (maxactif.html)
+
+Accessible par le bouton rouge **Max Actif** en haut à droite de `index.html` (retour par le bouton bleu **Ponctualité**).
+Compare les abonnements MAX ACTIF et MAX ACTIF+ sur toutes les liaisons depuis et vers Paris (gares intra-muros).
+
+### Exception à la règle « aucune donnée codée en dur »
+
+Les prix MAX ACTIF ne sont publiés par aucune API ouverte : ils ont été relevés une fois (simulateur officiel
+maxactif-tgvinoui.sncf) et figés dans `maxactif-donnees.js`, avec la date du relevé. La page affiche cette date
+et le dit dans son pied de page. Pour mettre à jour : refaire le relevé et remplacer le fichier.
+
+| Champ | Source |
+|-------|--------|
+| `prix.actif`, `prix.actifPlus` | Simulateur officiel, 2de classe, € TTC/mois, début de validité indiqué (`null` = non proposé) |
+| `trains.actif` | Trains directs TGV INOUI + Lyria par jour, moyenne lundi-jeudi (GTFS SNCF, semaine type) |
+| `trains.actifPlus` | Idem, moyenne sur 7 jours |
+| `distanceKm` | Distance sur les voies (OpenRailRouting / OpenStreetMap), sauf `noteDistance` |
+
+Exclus du comptage : OUIGO, TER, Intercités (accès dépendant des régions), ICE / TGV franco-allemands (non confirmés).
+
+### Graphiques
+
+- Histogrammes horizontaux triés **du moins intéressant (en haut) au plus intéressant (en bas)** :
+  prix au km, prix par train quotidien (A+R), nombre de trains par jour (A+R), prix mensuel
+  (infobulle : prix par trajet si le quota 250 / 450 est utilisé en entier)
+- Nuage de points prix mensuel / distance
+- Liaisons mises en avant (autre couleur) : constante `LIAISONS_MISES_EN_AVANT` dans `maxactif.js` (Montbard)
+- Boutons : abonnement (MAX ACTIF / MAX ACTIF+) et gare parisienne (filtre)
+
+### Couleurs ajoutées (la palette bleue existante est inchangée)
+
+```css
+--rouge-max-actif:       #9C0C35;  /* rouge du logo officiel MAX ACTIF */
+--rouge-max-actif-clair: #c4466b;  /* MAX ACTIF+ */
+```
+La mise en avant (Montbard) utilise `--bleu-principal`.
