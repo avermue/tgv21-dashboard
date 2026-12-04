@@ -536,8 +536,9 @@ main {
 
 .ligne-curseur-ar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
 }
 
 .ligne-curseur-ar input[type="range"] {
