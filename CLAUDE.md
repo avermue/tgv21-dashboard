@@ -198,8 +198,8 @@ Exclus du comptage : OUIGO, TER, Intercités (accès dépendant des régions), I
   - chiffres clés (prix annuel, prix par trajet à quota plein, trains par sens, écart à la moyenne, surcoût MAX ACTIF+
     par réservation supplémentaire, Lyria)
 - **Histogrammes horizontaux** triés du moins intéressant (en haut) au plus intéressant (en bas) : prix au km, prix par
-  train quotidien (A+R). Vue compacte par défaut (`NB_COMPACT` = 8 en haut, 8 en bas, plus la ville choisie),
-  bouton « Afficher toutes les liaisons »
+  train quotidien (A+R). Toutes les liaisons sont toujours affichées (le but est de montrer l'inégalité des tarifs),
+  avec un trait pointillé à la moyenne et une phrase de constat (écart entre extrêmes, rang de la ville choisie)
 - **Nuage de points** prix mensuel / distance
 - **Tableau des données brutes** (toutes les liaisons, les deux abonnements), triable par en-tête, export CSV
 - La ville du focus est mise en avant en bleu dans les graphiques et le tableau

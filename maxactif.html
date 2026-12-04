@@ -85,9 +85,9 @@
         <div id="conteneur-graphiques">
           <section class="graphique-section">
             <h2>Prix au kilomètre</h2>
-            <p class="sous-titre">€ par mois pour 1 km de trajet · du moins intéressant (en haut) au plus intéressant</p>
+            <p class="sous-titre">€ par mois pour 1 km de trajet · du moins intéressant (en haut) au plus intéressant · trait pointillé : moyenne</p>
+            <p class="constat" id="constat-prixKm"></p>
             <div class="boutons-liaison">
-              <button class="btn-toutes-liaisons" onclick="basculerToutAfficher()">Afficher toutes les liaisons</button>
               <button class="btn-export" onclick="exporterGraphiqueMA('prixKm', 'max-actif-prix-km')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
             </div>
             <div class="canvas-wrapper hauteur-libre" id="wrap-prixKm">
@@ -97,9 +97,9 @@
 
           <section class="graphique-section">
             <h2>Prix par train quotidien</h2>
-            <p class="sous-titre">€ par mois ÷ trains directs par jour (aller + retour) · du moins intéressant au plus intéressant</p>
+            <p class="sous-titre">€ par mois ÷ trains directs par jour (aller + retour) · du moins intéressant au plus intéressant · trait pointillé : moyenne</p>
+            <p class="constat" id="constat-prixTrain"></p>
             <div class="boutons-liaison">
-              <button class="btn-toutes-liaisons" onclick="basculerToutAfficher()">Afficher toutes les liaisons</button>
               <button class="btn-export" onclick="exporterGraphiqueMA('prixTrain', 'max-actif-prix-train')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
             </div>
             <div class="canvas-wrapper hauteur-libre" id="wrap-prixTrain">
@@ -111,7 +111,6 @@
         <p class="legende-couleurs">
           <span class="pastille pastille-principale"></span> Liaisons
           <span class="pastille pastille-mise-en-avant"></span> <span id="legende-mises-en-avant"></span>
-          <span class="legende-compacte" id="legende-compacte"></span>
         </p>
 
         <div id="conteneur-graphiques-3">

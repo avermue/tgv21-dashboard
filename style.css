@@ -722,21 +722,22 @@ main {
   margin: 6px 0;
 }
 
-/* --- Vue compacte des histogrammes --- */
+/* --- Constat sous le titre des histogrammes --- */
 
-.btn-toutes-liaisons {
-  border-color: var(--rouge-max-actif) !important;
-  color: var(--rouge-max-actif) !important;
+.constat {
+  margin: 0 0 10px 0;
+  padding: 8px 12px;
+  background: rgba(156, 12, 53, 0.06);
+  border-left: 4px solid var(--rouge-max-actif);
+  border-radius: 4px;
+  font-size: 0.9em;
 }
 
-.btn-toutes-liaisons.actif {
-  background: var(--rouge-max-actif) !important;
-  color: white !important;
-}
-
-.legende-compacte {
-  margin-left: 8px;
-  font-style: italic;
+.constat-ville {
+  display: block;
+  margin-top: 4px;
+  color: var(--bleu-principal);
+  font-weight: 600;
 }
 
 /* --- Tableau des données brutes --- */

@@ -22,9 +22,6 @@ const VILLES_FOCUS = [
 // Gare parisienne servant de référence dans le focus (toutes les villes du menu y arrivent)
 const GARE_REFERENCE_FOCUS = "Paris Gare de Lyon";
 
-// Vue compacte des histogrammes : nombre de liaisons gardées en haut et en bas
-const NB_COMPACT = 8;
-
 const NOMS_ABONNEMENT = { actif: "MAX ACTIF", actifPlus: "MAX ACTIF+" };
 
 // Libellés courts des gares parisiennes (pour les étiquettes des graphiques)
@@ -39,7 +36,6 @@ const etatMA = {
   abonnement: "actif",            // "actif" | "actifPlus"
   gare: "toutes",                 // "toutes" | nom complet de la gare parisienne
   ville: VILLES_FOCUS[0].gare,    // ville du focus, mise en avant dans les graphiques
-  toutAfficher: false,            // false = vue compacte des histogrammes
   tri: { cle: "gareParis", sens: 1 }
 };
 
@@ -119,33 +115,34 @@ const pluginFondBlanc = {
 // Ajuste la hauteur du conteneur au nombre de barres (barres horizontales)
 function ajusterHauteur(idWrap, nbBarres) {
   const wrap = document.getElementById(idWrap);
-  wrap.style.height = `${Math.max(220, nbBarres * 20 + 70)}px`;
+  wrap.style.height = `${Math.max(220, nbBarres * 15 + 70)}px`;
 }
 
-/**
- * Vue compacte : les NB_COMPACT premières et dernières liaisons, plus la ville
- * suivie si elle est au milieu, séparées par une ligne « … N autres liaisons ».
- * Les lignes sont déjà triées ; une ligne séparatrice a separateur = true.
- */
-function compacter(lignes) {
-  if (etatMA.toutAfficher || lignes.length <= 2 * NB_COMPACT + 3) return lignes;
-  const garder = new Set();
-  lignes.forEach((l, i) => {
-    if (i < NB_COMPACT || i >= lignes.length - NB_COMPACT || l.miseEnAvant) garder.add(i);
-  });
-  const resultat = [];
-  let masquees = 0;
-  lignes.forEach((l, i) => {
-    if (garder.has(i)) {
-      if (masquees) resultat.push({ separateur: true, libelle: `… ${masquees} autres liaisons …` });
-      masquees = 0;
-      resultat.push(l);
-    } else {
-      masquees++;
-    }
-  });
-  return resultat;
-}
+// Trait vertical pointillé à la moyenne (options.plugins.ligneMoyenne.valeur)
+const pluginLigneMoyenne = {
+  id: "ligneMoyenne",
+  afterDatasetsDraw(chart) {
+    const opt = chart.options.plugins.ligneMoyenne;
+    if (!opt || opt.valeur === null || opt.valeur === undefined) return;
+    const { ctx, chartArea, scales } = chart;
+    const x = scales.x.getPixelForValue(opt.valeur);
+    ctx.save();
+    ctx.strokeStyle = "#333";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x, chartArea.top);
+    ctx.lineTo(x, chartArea.bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#333";
+    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText(opt.texte, x + 4, chartArea.top + 2);
+    ctx.restore();
+  }
+};
 
 /**
  * Histogramme horizontal trié du moins intéressant (en haut) au plus intéressant (en bas).
@@ -155,13 +152,14 @@ function compacter(lignes) {
  * @param formatVal formatage de la valeur dans l'infobulle
  */
 function dessinerHistogramme(cle, valeur, axeX, formatVal) {
-  const triees = liaisonsVisibles()
+  const lignes = liaisonsVisibles()
     .filter(l => valeur(l) !== null)
     .sort((a, b) => valeur(b) - valeur(a));   // valeur haute = moins intéressant = en haut
-  const lignes = compacter(triees);
   const base = COULEURS_MA[etatMA.abonnement];
+  const moy = moyenne(lignes.map(valeur));
 
   ajusterHauteur(`wrap-${cle}`, lignes.length);
+  ecrireConstat(cle, lignes, valeur, formatVal);
 
   const config = {
     type: "bar",
@@ -169,11 +167,11 @@ function dessinerHistogramme(cle, valeur, axeX, formatVal) {
       labels: lignes.map(l => l.libelle),
       datasets: [{
         label: axeX,
-        data: lignes.map(l => (l.separateur ? null : valeur(l))),
+        data: lignes.map(valeur),
         backgroundColor: lignes.map(l => (l.miseEnAvant ? COULEURS_MA.miseEnAvant : base)),
-        borderRadius: 3,
-        barPercentage: 0.8,
-        categoryPercentage: 0.9
+        borderRadius: 2,
+        barPercentage: 0.85,
+        categoryPercentage: 0.95
       }]
     },
     options: {
@@ -181,10 +179,11 @@ function dessinerHistogramme(cle, valeur, axeX, formatVal) {
       responsive: true,
       maintainAspectRatio: false,
       animation: { duration: 300 },
+      layout: { padding: { top: 16 } },
       plugins: {
         legend: { display: false },
+        ligneMoyenne: { valeur: moy, texte: `moyenne ${formatVal(moy)}` },
         tooltip: {
-          filter: item => !lignes[item.dataIndex].separateur,
           callbacks: {
             title: items => lignes[items[0].dataIndex].gare + " ↔ " + lignes[items[0].dataIndex].gareParis,
             label: item => formatVal(item.raw),
@@ -201,23 +200,43 @@ function dessinerHistogramme(cle, valeur, axeX, formatVal) {
         y: {
           ticks: {
             autoSkip: false,
-            font: ctx => ({ size: 11, style: lignes[ctx.index] && lignes[ctx.index].separateur ? "italic" : "normal" }),
-            color: ctx => {
-              const l = lignes[ctx.index];
-              if (!l) return "#333";
-              if (l.separateur) return "#888";
-              return l.miseEnAvant ? COULEURS_MA.miseEnAvant : "#333";
-            }
+            font: ctx => ({ size: 10, weight: lignes[ctx.index] && lignes[ctx.index].miseEnAvant ? "bold" : "normal" }),
+            color: ctx => (lignes[ctx.index] && lignes[ctx.index].miseEnAvant ? COULEURS_MA.miseEnAvant : "#333")
           },
           grid: { display: false }
         }
       }
     },
-    plugins: [pluginFondBlanc]
+    plugins: [pluginFondBlanc, pluginLigneMoyenne]
   };
 
   if (graphiquesMA[cle]) graphiquesMA[cle].destroy();
   graphiquesMA[cle] = new Chart(document.getElementById(`graph-${cle}`), config);
+}
+
+// Phrase de constat : écart entre extrêmes et place de la ville choisie
+function ecrireConstat(cle, lignes, valeur, formatVal) {
+  const zone = document.getElementById(`constat-${cle}`);
+  if (lignes.length < 2) { zone.textContent = ""; return; }
+  const pire = lignes[0];
+  const meilleure = lignes[lignes.length - 1];
+  const rapport = valeur(pire) / valeur(meilleure);
+  let html = `De <strong>${echapperHTML(formatVal(valeur(meilleure)))}</strong> (${echapperHTML(meilleure.gare)}) à `
+    + `<strong>${echapperHTML(formatVal(valeur(pire)))}</strong> (${echapperHTML(pire.gare)}) : `
+    + `<strong>${formatNombre(rapport, 1)} fois plus cher</strong>.`;
+  const iVille = lignes.findIndex(l => l.miseEnAvant);
+  if (iVille >= 0) {
+    const v = lignes[iVille];
+    const rang = lignes.length - iVille;   // 1 = la plus intéressante
+    const r = valeur(v) / valeur(meilleure);
+    const comparaison = rang === 1 ? "la liaison la moins chère"
+      : r >= 2 ? `${formatNombre(r, 1)} fois le prix de la liaison la moins chère`
+      : `${formatNombre((r - 1) * 100, 0)} % de plus que la liaison la moins chère`;
+    html += ` <span class="constat-ville">${echapperHTML(v.gare)} : ${rang}ᵉ sur ${lignes.length}`
+      + (rang === lignes.length ? " (la plus chère)" : "")
+      + `, ${comparaison}.</span>`;
+  }
+  zone.innerHTML = html;
 }
 
 function detailCommun(l) {
@@ -583,15 +602,6 @@ function changerGare(gare) {
   dessinerTout();
 }
 
-function basculerToutAfficher() {
-  etatMA.toutAfficher = !etatMA.toutAfficher;
-  document.querySelectorAll(".btn-toutes-liaisons").forEach(b => {
-    b.textContent = etatMA.toutAfficher ? "Vue compacte" : "Afficher toutes les liaisons";
-    b.classList.toggle("actif", etatMA.toutAfficher);
-  });
-  dessinerTout();
-}
-
 function construireBoutonsGares() {
   const conteneur = document.getElementById("boutons-gare");
   const abo = etatMA.abonnement;
@@ -632,11 +642,6 @@ function mettreAJourResume() {
 function mettreAJourLegende() {
   const ville = VILLES_FOCUS.find(v => v.gare === etatMA.ville);
   document.getElementById("legende-mises-en-avant").textContent = ville ? ville.libelle : etatMA.ville;
-  const nb = liaisonsVisibles().length;
-  document.getElementById("legende-compacte").textContent =
-    !etatMA.toutAfficher && nb > 2 * NB_COMPACT + 3
-      ? `· Vue compacte : ${NB_COMPACT} liaisons les moins intéressantes, ${NB_COMPACT} les plus intéressantes et la ville choisie`
-      : "";
 }
 
 
