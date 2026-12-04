@@ -648,6 +648,20 @@ main {
   margin: 0;
 }
 
+/* Section Focus : titre et sous-titre à gauche, encadré ville + A/R à droite, alignés en haut */
+#section-focus .entete-focus {
+  align-items: flex-start;
+}
+
+.titre-focus {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.titre-focus .sous-titre {
+  margin: 6px 0 0 0;
+}
+
 .entete-focus .btn-export {
   margin-left: auto;
 }
