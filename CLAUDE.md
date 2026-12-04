@@ -212,4 +212,4 @@ Exclus du comptage : OUIGO, TER, Intercités (accès dépendant des régions), I
 --rouge-max-actif:       #9C0C35;  /* rouge du logo officiel MAX ACTIF */
 --rouge-max-actif-clair: #c4466b;  /* MAX ACTIF+ */
 ```
-La mise en avant (ville du focus) utilise `--bleu-principal`. Exception : la jauge « indice de service » (et sa valeur) est en `--rouge-max-actif`.
+La mise en avant (ville du focus) utilise `--bleu-principal`. Exception : la jauge « indice de service » est tricolore (tiers rouge `#d9534f` / jaune `#f0c419` / vert `#3aa655`) avec une aiguille indiquant le niveau.

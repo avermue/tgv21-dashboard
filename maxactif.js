@@ -8,6 +8,9 @@ const COULEURS_MA = {
   actifPlus:    "#c4466b",   // rouge clair pour MAX ACTIF+
   miseEnAvant:  "#003189",   // bleu SNCF du site, pour la ville suivie
   fondJauge:    "#e6e6e6",
+  // Jauge tricolore (indice de service) : trois tiers rouge / jaune / vert, de la moins à la plus intéressante
+  jaugeTiers:   ["#d9534f", "#f0c419", "#3aa655"],
+  aiguille:     "#333",
   grille:       "rgba(0, 0, 0, 0.06)"
 };
 
@@ -265,7 +268,7 @@ function detailCommun(l) {
 const INDICATEURS_FOCUS = [
   { cle: "prixKm",    sens: 1,  format: v => `${formatEuros(v, 2)} / km`,      titre: "Prix au km" },
   { cle: "prixTrain", sens: 1,  format: v => `${formatEuros(v, 1)} / train`,   titre: "Prix par train quotidien" },
-  { cle: "service",   sens: -1, format: v => `${formatNombre(v, 1)} km·train / jour pour 1 €`, titre: "Indice de service", couleur: COULEURS_MA.actif }  // en rouge : indicateur composite, distinct des deux prix
+  { cle: "service",   sens: -1, format: v => `${formatNombre(v, 1)} km·train / jour pour 1 €`, titre: "Indice de service", tricolore: true }  // jauge rouge/jaune/vert avec aiguille
 ];
 
 const valeurIndicateur = (l, cle) => (cle === "service" ? l.indiceService : l[cle]);
@@ -300,13 +303,47 @@ const pluginTexteJauge = {
   }
 };
 
-function dessinerJauge(cle, part, couleur) {
+// Aiguille des jauges tricolores : part 0 = à gauche (rouge), 1 = à droite (vert)
+const pluginAiguille = {
+  id: "aiguille",
+  afterDatasetsDraw(chart) {
+    const opt = chart.options.plugins.aiguille;
+    if (!opt || opt.part === undefined) return;
+    const arc = chart.getDatasetMeta(0).data[0];
+    if (!arc) return;
+    const { x, y, innerRadius, outerRadius } = arc;
+    const angle = Math.PI * (1 + Math.min(Math.max(opt.part, 0), 1));
+    const debut = innerRadius * 0.55;        // laisse libre le pourcentage écrit au centre
+    const fin = outerRadius + 3;
+    const largeur = 4;
+    const pt = (r, decalage) => [
+      x + r * Math.cos(angle) + decalage * Math.cos(angle + Math.PI / 2),
+      y + r * Math.sin(angle) + decalage * Math.sin(angle + Math.PI / 2)
+    ];
+    const { ctx } = chart;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(...pt(debut, -largeur));
+    ctx.lineTo(...pt(fin, 0));
+    ctx.lineTo(...pt(debut, largeur));
+    ctx.closePath();
+    ctx.fillStyle = COULEURS_MA.aiguille;
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
+  }
+};
+
+function dessinerJauge(cle, part, couleur, tricolore = false) {
   const config = {
     type: "doughnut",
     data: {
       datasets: [{
-        data: [part * 100, 100 - part * 100],
-        backgroundColor: [couleur, COULEURS_MA.fondJauge],
+        data: tricolore ? [100 / 3, 100 / 3, 100 / 3] : [part * 100, 100 - part * 100],
+        backgroundColor: tricolore ? COULEURS_MA.jaugeTiers : [couleur, COULEURS_MA.fondJauge],
         borderWidth: 0
       }]
     },
@@ -320,10 +357,11 @@ function dessinerJauge(cle, part, couleur) {
       plugins: {
         legend: { display: false },
         tooltip: { enabled: false },
-        texteJauge: { texte: `${Math.round(part * 100)} %` }
+        texteJauge: { texte: `${Math.round(part * 100)} %` },
+        aiguille: tricolore ? { part } : undefined
       }
     },
-    plugins: [pluginTexteJauge]
+    plugins: tricolore ? [pluginTexteJauge, pluginAiguille] : [pluginTexteJauge]
   };
   if (graphiquesMA[`jauge-${cle}`]) graphiquesMA[`jauge-${cle}`].destroy();
   graphiquesMA[`jauge-${cle}`] = new Chart(document.getElementById(`jauge-${cle}`), config);
@@ -353,11 +391,11 @@ function dessinerFocus() {
     : `${choix.libelle} : liaison non proposée en ${NOMS_ABONNEMENT[abo]}`;
   if (!ville) return;
 
-  // Jauges + rangs (bleu par défaut, couleur propre si l'indicateur en définit une)
+  // Jauges + rangs (bleues, sauf l'indice de service : tricolore avec aiguille)
   for (const ind of INDICATEURS_FOCUS) {
     const cTout = classement(ville, toutes, ind);
     const cGdl = classement(ville, garesDeLyon, ind);
-    dessinerJauge(ind.cle, cTout.part, ind.couleur || COULEURS_MA.miseEnAvant);
+    dessinerJauge(ind.cle, cTout.part, COULEURS_MA.miseEnAvant, ind.tricolore);
     document.getElementById(`valeur-${ind.cle}`).textContent = ind.format(valeurIndicateur(ville, ind.cle));
     document.getElementById(`rangs-${ind.cle}`).textContent =
       `${cTout.rang}ᵉ sur ${cTout.total} toutes gares · ${cGdl.rang}ᵉ sur ${cGdl.total} gare de Lyon`;
