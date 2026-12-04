@@ -19,8 +19,6 @@
 
       <!-- Barre de sélection : abonnement + gare parisienne + affichage -->
       <nav id="barre-max-actif" aria-label="Choix de l'abonnement et de la gare parisienne">
-        <!-- Écran large : filtres puis résumé à gauche, outil A/R à droite.
-             Écran plus étroit : filtres, outil A/R, résumé, les uns sous les autres -->
         <div class="filtres-max-actif">
           <div class="groupe-filtre">
             <span class="label-filtre">Abonnement :</span>
@@ -34,18 +32,6 @@
             <div class="boutons-filtre" id="boutons-gare"></div>
           </div>
         </div>
-        <!-- Petit outil indépendant : ne modifie que le prix par trajet affiché dans son encadré -->
-        <div class="outil-ar" role="group" aria-labelledby="titre-outil-ar">
-          <div class="ligne-curseur-ar">
-            <label class="label-filtre" id="titre-outil-ar" for="curseur-ar">A/R par semaine :</label>
-            <input type="range" id="curseur-ar" min="0.5" max="2.5" step="0.5" value="2.5"
-                   oninput="changerAllersRetours(this.value)"
-                   aria-describedby="prix-trajet-ar detail-ar">
-            <output id="valeur-ar" for="curseur-ar" class="valeur-ar">2,5</output>
-          </div>
-          <p id="prix-trajet-ar" class="prix-trajet-ar" aria-live="polite"></p>
-          <p id="detail-ar" class="detail-ar"></p>
-        </div>
         <p id="resume-abonnement" class="resume-abonnement"></p>
       </nav>
 
@@ -55,10 +41,23 @@
       <section class="graphique-section" id="section-focus">
         <div class="entete-focus">
           <h2>Focus sur une ville</h2>
-          <label class="choix-ville">
-            <span>Ville :</span>
-            <select id="select-ville" onchange="changerVille(this.value)"></select>
-          </label>
+          <!-- Encadré : ville du focus (met à jour toute la section et les graphiques) et A/R par semaine
+               (ne modifie que le prix par trajet affiché dans l'encadré) -->
+          <div class="outil-ar" role="group" aria-label="Ville et allers-retours par semaine">
+            <div class="reglages-ar">
+              <label class="label-filtre" for="select-ville">Ville :</label>
+              <select id="select-ville" class="select-ville" onchange="changerVille(this.value)"></select>
+              <label class="label-filtre" for="curseur-ar">A/R par semaine :</label>
+              <div class="ligne-curseur-ar">
+                <input type="range" id="curseur-ar" min="0.5" max="2.5" step="0.5" value="2.5"
+                       oninput="changerAllersRetours(this.value)"
+                       aria-describedby="prix-trajet-ar detail-ar">
+                <output id="valeur-ar" for="curseur-ar" class="valeur-ar">2,5</output>
+              </div>
+            </div>
+            <p id="prix-trajet-ar" class="prix-trajet-ar" aria-live="polite"></p>
+            <p id="detail-ar" class="detail-ar"></p>
+          </div>
         </div>
         <p class="sous-titre" id="sous-titre-focus"></p>
 

@@ -453,18 +453,13 @@ main {
   padding: 12px 16px;
   box-shadow: var(--ombre-carte);
   margin-bottom: 20px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "filtres outil"
-    "resume  outil";
-  align-items: start;
-  gap: 12px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-/* Colonne de gauche de la barre : abonnement et gares */
+/* Abonnement et gares, sur une ou plusieurs lignes selon la largeur */
 .filtres-max-actif {
-  grid-area: filtres;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -519,9 +514,9 @@ main {
   border-color: var(--rouge-max-actif-clair);
 }
 
-/* Outil « A/R par semaine » : encadré rouge, colonne de droite de la barre, indépendant du reste de la page */
+/* Encadré « ville + A/R par semaine » : à droite du titre de la section Focus */
 .outil-ar {
-  grid-area: outil;
+  margin-left: auto;
   border: 2px solid var(--rouge-max-actif);
   border-radius: 8px;
   padding: 8px 12px;
@@ -534,11 +529,18 @@ main {
   border-color: var(--rouge-max-actif-clair);
 }
 
-.ligne-curseur-ar {
-  display: flex;
-  flex-wrap: wrap;
+/* Étiquettes et réglages alignés sur deux colonnes */
+.reglages-ar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 6px 10px;
+}
+
+.ligne-curseur-ar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .ligne-curseur-ar input[type="range"] {
@@ -577,7 +579,6 @@ main {
 }
 
 .resume-abonnement {
-  grid-area: resume;
   margin: 0;
   font-size: 0.9em;
   color: #555;
@@ -651,16 +652,9 @@ main {
   margin-left: auto;
 }
 
-.choix-ville {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  color: var(--rouge-max-actif);
-}
-
-.choix-ville select {
-  padding: 7px 12px;
+/* Menu des villes, dans l'encadré de la section Focus */
+.select-ville {
+  padding: 4px 10px;
   border: 2px solid var(--rouge-max-actif);
   border-radius: 5px;
   font-size: 0.95em;
@@ -915,27 +909,23 @@ main {
   }
 }
 
-/* Fenêtre moyenne ou étroite : l'outil A/R passe sous les filtres (à gauche, à sa largeur), puis le résumé */
-@media (max-width: 1400px) {
-  #barre-max-actif {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "filtres"
-      "outil"
-      "resume";
-  }
 
-  .outil-ar {
-    justify-self: start;
-    max-width: 100%;
-  }
-}
 
 /* ============================================
    RESPONSIVE — MOBILE
    ============================================ */
 
 @media (max-width: 768px) {
+
+  /* Encadré ville + A/R : pleine largeur sous le titre, chaque étiquette au-dessus de son réglage */
+  .outil-ar {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+
+  .reglages-ar {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
   header {
     padding: 16px 12px;
