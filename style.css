@@ -542,7 +542,9 @@ main {
 }
 
 .ligne-curseur-ar input[type="range"] {
-  width: 130px;
+  flex: 1 1 80px;
+  min-width: 70px;
+  max-width: 130px;
   accent-color: var(--rouge-max-actif);
   cursor: pointer;
 }
