@@ -193,10 +193,10 @@ Exclus du comptage : OUIGO, TER, Intercités (accès dépendant des régions), I
 - **Barre de sélection** : abonnement (MAX ACTIF / MAX ACTIF+) et filtre par gare parisienne
 - **Focus sur une ville** (menu déroulant, constante `VILLES_FOCUS` : Montbard, Dijon, Besançon Franche-Comté TGV),
   comparée aux liaisons de `GARE_REFERENCE_FOCUS` (Paris Gare de Lyon) et à toutes les liaisons de l'abonnement :
-  - 3 jauges demi-cercle (prix au km, prix par train quotidien, trains/jour) : part des autres liaisons devancées, rangs
-  - barres « ville / moyenne gare de Lyon / moyenne toutes liaisons » (prix, distance, prix au km, trains/jour)
-  - chiffres clés (prix annuel, prix par trajet à quota plein, trains par sens, écart à la moyenne, surcoût MAX ACTIF+
-    par réservation supplémentaire, Lyria)
+  - 3 jauges demi-cercle (prix au km, prix par train quotidien, indice de service) : part des autres liaisons devancées, rangs
+  - indice de service = distance × trains par jour (A+R) / prix mensuel (km de train par jour pour 1 € d'abonnement)
+  - barres côte à côte « ville / moyenne gare de Lyon / moyenne toutes liaisons » (prix, distance, trains/jour)
+  - chiffres clés (prix annuel, prix par trajet à quota plein, trains par sens, écart à la moyenne, Lyria)
 - **Histogrammes horizontaux** triés du moins intéressant (en haut) au plus intéressant (en bas) : prix au km, prix par
   train quotidien (A+R). Toutes les liaisons sont toujours affichées (le but est de montrer l'inégalité des tarifs),
   avec un trait pointillé à la moyenne et une phrase de constat (écart entre extrêmes, rang de la ville choisie)

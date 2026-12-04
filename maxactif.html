@@ -60,23 +60,22 @@
             <p class="rangs-jauge" id="rangs-prixTrain"></p>
           </div>
           <div class="carte-jauge">
-            <h3>Trains directs par jour</h3>
-            <div class="jauge-wrapper"><canvas id="jauge-trains"></canvas></div>
-            <p class="valeur-jauge" id="valeur-trains"></p>
-            <p class="rangs-jauge" id="rangs-trains"></p>
+            <h3>Indice de service</h3>
+            <div class="jauge-wrapper"><canvas id="jauge-service"></canvas></div>
+            <p class="valeur-jauge" id="valeur-service"></p>
+            <p class="rangs-jauge" id="rangs-service"></p>
+            <p class="explication-jauge">distance × trains directs par jour (A+R) ÷ prix mensuel</p>
           </div>
         </div>
-        <p class="note-jauge">Jauge : part des liaisons (toutes gares parisiennes) que cette ville devance. 100 % = la plus intéressante.</p>
+        <p class="note-jauge">Jauge : part des liaisons (toutes gares parisiennes) que cette ville devance. 100 % = la plus intéressante. L'indice de service combine les trois critères : plus la liaison est longue et desservie pour un prix donné, plus il est élevé.</p>
 
-        <div class="grille-focus-bas">
-          <div>
-            <h3 class="titre-bloc-focus">Comparaison aux moyennes</h3>
-            <div id="comparaison-moyennes"></div>
-          </div>
-          <div>
-            <h3 class="titre-bloc-focus">Chiffres clés</h3>
-            <ul id="chiffres-cles" class="chiffres-cles"></ul>
-          </div>
+        <div class="bloc-focus-bas">
+          <h3 class="titre-bloc-focus">Comparaison aux moyennes</h3>
+          <div id="comparaison-moyennes"></div>
+        </div>
+        <div class="bloc-focus-bas">
+          <h3 class="titre-bloc-focus">Chiffres clés</h3>
+          <ul id="chiffres-cles" class="chiffres-cles"></ul>
         </div>
       </section>
 
@@ -208,10 +207,10 @@
             <p><code>prix mensuel / (trains par jour depuis Paris + trains par jour vers Paris)</code>. Mesure le choix d'horaires offert pour le prix payé. Les liaisons sans train direct sont exclues.</p>
             <h4>Prix par trajet (focus ville)</h4>
             <p><code>prix mensuel × 12 / quota annuel</code> (250 pour MAX ACTIF, 450 pour MAX ACTIF+) : coût d'un trajet si toutes les réservations sont utilisées.</p>
+            <h4>Indice de service (focus ville)</h4>
+            <p><code>distance × (trains par jour depuis Paris + trains par jour vers Paris) / prix mensuel</code> : kilomètres de train proposés chaque jour pour 1 € d'abonnement mensuel. Il combine prix, distance et fréquence : plus il est élevé, plus le service rendu est important pour le prix payé.</p>
             <h4>Jauges et moyennes (focus ville)</h4>
-            <p>Jauge : part des autres liaisons de l'abonnement choisi que la ville devance (prix au km et prix par train : moins cher ; trains par jour : plus de trains). Moyennes : simples, sur les liaisons de Paris Gare de Lyon d'une part, sur toutes les liaisons d'autre part. Ruffec (aucun train direct) est exclu des calculs par train.</p>
-            <h4>Surcoût de MAX ACTIF+</h4>
-            <p><code>(prix MAX ACTIF+ − prix MAX ACTIF) × 12 / 200</code> : prix de chacune des 200 réservations supplémentaires par an (450 − 250).</p>
+            <p>Jauge : part des autres liaisons de l'abonnement choisi que la ville devance (prix au km et prix par train : moins cher ; indice de service : plus élevé). Moyennes : simples, sur les liaisons de Paris Gare de Lyon d'une part, sur toutes les liaisons d'autre part. Ruffec (aucun train direct) est exclu du prix par train.</p>
           </section>
 
           <section class="footer-block">

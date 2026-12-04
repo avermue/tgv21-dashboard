@@ -648,17 +648,20 @@ main {
   font-style: italic;
 }
 
-.grille-focus-bas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+.bloc-focus-bas {
   margin-top: 20px;
 }
 
 #comparaison-moyennes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 24px;
+}
+
+.explication-jauge {
+  margin: 4px 0 0 0;
+  font-size: 0.75em;
+  color: var(--gris-discret);
 }
 
 .bloc-comparaison h4 {
@@ -812,10 +815,6 @@ main {
   .footer-block-large {
     grid-column: span 1;
   }
-
-  .grille-focus-bas {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* ============================================
@@ -846,7 +845,6 @@ main {
   }
 
   .grille-focus,
-  .grille-focus-bas,
   #comparaison-moyennes {
     grid-template-columns: minmax(0, 1fr);
   }

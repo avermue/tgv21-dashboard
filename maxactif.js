@@ -61,6 +61,8 @@ function indicateurs(l, abo) {
     prixKm: prix / l.distanceKm,
     prixTrain: trainsJour > 0 ? prix / trainsJour : null,
     prixTrajet: prix * 12 / DONNEES_MAX_ACTIF.quota[abo],
+    // Indice de service : km de trajet × trains directs par jour (A+R), pour 1 € d'abonnement mensuel
+    indiceService: l.distanceKm * trainsJour / prix,
     miseEnAvant: l.gare === etatMA.ville
   };
 }
@@ -312,10 +314,10 @@ function dessinerNuage() {
 const INDICATEURS_FOCUS = [
   { cle: "prixKm",    sens: 1,  format: v => `${formatEuros(v, 2)} / km`,      titre: "Prix au km" },
   { cle: "prixTrain", sens: 1,  format: v => `${formatEuros(v, 1)} / train`,   titre: "Prix par train quotidien" },
-  { cle: "trains",    sens: -1, format: v => `${formatNombre(v)} trains / jour`, titre: "Trains par jour (A+R)" }
+  { cle: "service",   sens: -1, format: v => `${formatNombre(v, 1)} km·train / jour pour 1 €`, titre: "Indice de service" }
 ];
 
-const valeurIndicateur = (l, cle) => (cle === "trains" ? l.trainsJour : l[cle]);
+const valeurIndicateur = (l, cle) => (cle === "service" ? l.indiceService : l[cle]);
 
 // Rang (1 = meilleur) et part des autres liaisons devancées
 function classement(ville, groupe, ind) {
@@ -423,14 +425,10 @@ function dessinerFocus() {
   document.getElementById("comparaison-moyennes").innerHTML = [
     comparer("Prix mensuel", l => l.prixMois, v => formatEuros(v)),
     comparer("Distance", l => l.distanceKm, v => `${formatNombre(v, 0)} km`),
-    comparer("Prix au km", l => l.prixKm, v => formatEuros(v, 2)),
     comparer("Trains par jour (A+R)", l => l.trainsJour, v => formatNombre(v))
   ].join("");
 
   // Chiffres clés
-  const autre = abo === "actif" ? "actifPlus" : "actif";
-  const prixActif = ville.prix.actif;
-  const prixPlus = ville.prix.actifPlus;
   const moyGdl = moy(garesDeLyon, l => l.prixMois);
   const ecartGdl = (ville.prixMois - moyGdl) / moyGdl * 100;
   const items = [
@@ -439,12 +437,6 @@ function dessinerFocus() {
     `<strong>${formatNombre(ville.trainsAller)}</strong> trains directs par jour depuis Paris, <strong>${formatNombre(ville.trainsRetour)}</strong> vers Paris (${abo === "actif" ? "lundi-jeudi" : "moyenne sur 7 jours"})`,
     `Prix ${ecartGdl >= 0 ? "supérieur" : "inférieur"} de <strong>${formatNombre(Math.abs(ecartGdl), 1)} %</strong> à la moyenne des liaisons de la gare de Lyon`
   ];
-  if (prixActif !== null && prixPlus !== null) {
-    const surcout = prixPlus - prixActif;
-    items.push(`MAX ACTIF+ coûte <strong>${formatEuros(surcout)}</strong> de plus par mois que MAX ACTIF, soit <strong>${formatEuros(surcout * 12 / 200, 2)}</strong> par réservation supplémentaire (200 de plus par an, week-ends inclus)`);
-  } else if (ville.prix[autre] === null) {
-    items.push(`${NOMS_ABONNEMENT[autre]} n'est pas proposé sur cette liaison`);
-  }
   if (ville.lyria) items.push("Comprend des TGV Lyria, acceptés avec l'abonnement");
   if (ville.noteDistance) items.push(echapperHTML(ville.noteDistance));
   document.getElementById("chiffres-cles").innerHTML = items.map(t => `<li>${t}</li>`).join("");
