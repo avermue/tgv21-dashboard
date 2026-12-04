@@ -507,18 +507,34 @@ main {
   border-color: var(--rouge-max-actif-clair);
 }
 
-/* Curseur « A/R par semaine », calé à droite de la barre */
-.groupe-rythme {
+/* Outil « A/R par semaine » : encadré rouge, calé à droite de la barre, indépendant du reste de la page */
+.outil-ar {
   margin-left: auto;
+  border: 2px solid var(--rouge-max-actif);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.groupe-rythme input[type="range"] {
+.abo-actif-plus .outil-ar {
+  border-color: var(--rouge-max-actif-clair);
+}
+
+.ligne-curseur-ar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ligne-curseur-ar input[type="range"] {
   width: 130px;
   accent-color: var(--rouge-max-actif);
   cursor: pointer;
 }
 
-.abo-actif-plus .groupe-rythme input[type="range"] {
+.abo-actif-plus .ligne-curseur-ar input[type="range"] {
   accent-color: var(--rouge-max-actif-clair);
 }
 
@@ -529,8 +545,19 @@ main {
   color: var(--rouge-max-actif);
 }
 
+.prix-trajet-ar {
+  margin: 0;
+  font-size: 0.95em;
+}
+
+.prix-trajet-ar strong {
+  font-size: 1.15em;
+  color: var(--rouge-max-actif);
+}
+
 .detail-ar {
-  font-size: 0.8em;
+  margin: 0;
+  font-size: 0.78em;
   color: var(--gris-discret);
 }
 

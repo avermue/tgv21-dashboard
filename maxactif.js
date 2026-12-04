@@ -80,8 +80,6 @@ function indicateurs(l, abo) {
     trainsJour,
     prixKm: prix / l.distanceKm,
     prixTrain: trainsJour > 0 ? prix / trainsJour : null,
-    // Coût d'un trajet au rythme choisi (abonnement payé 12 mois)
-    prixTrajet: prix * 12 / trajetsParAn(etatMA.allersRetours[abo]),
     // Indice de service : km de trajet × trains directs par jour (A+R), pour 1 € d'abonnement mensuel
     indiceService: l.distanceKm * trainsJour / prix,
     miseEnAvant: l.gare === etatMA.ville
@@ -436,7 +434,6 @@ function dessinerFocus() {
   // Chiffres clés
   const items = [
     `<strong>${formatEuros(ville.prixMois)}</strong> par mois, soit <strong>${formatEuros(ville.prixMois * 12)}</strong> par an`,
-    `<strong>${formatEuros(ville.prixTrajet, 2)}</strong> par trajet à ${formatNombre(etatMA.allersRetours[abo])} A/R par semaine (${formatNombre(trajetsParAn(etatMA.allersRetours[abo]), 0)} trajets par an sur les ${DONNEES_MAX_ACTIF.quota[abo]} autorisés)`,
     `<strong>${formatNombre(ville.trainsAller)}</strong> trains directs par jour depuis Paris, <strong>${formatNombre(ville.trainsRetour)}</strong> vers Paris (${abo === "actif" ? "lundi-jeudi" : "moyenne sur 7 jours"})`
   ];
   if (ville.lyria) items.push("Comprend des TGV Lyria, acceptés avec l'abonnement");
@@ -584,7 +581,7 @@ function dessinerTout() {
     `${nom} — € par mois et par train quotidien`, v => `${formatEuros(v, 1)} par train quotidien`);
 
   dessinerTableau();
-  mettreAJourCurseurAllersRetours();
+  mettreAJourOutilAllersRetours();
   mettreAJourResume();
   mettreAJourLegende();
 }
@@ -601,8 +598,9 @@ function changerAbonnement(abo) {
   dessinerTout();
 }
 
-// Curseur « Allers-retours par semaine » : borné au maximum de l'abonnement affiché
-function mettreAJourCurseurAllersRetours() {
+// Outil « A/R par semaine » : prix par trajet de la ville du focus au rythme choisi.
+// Indépendant du reste de la page : bouger le curseur ne redessine que cet encadré.
+function mettreAJourOutilAllersRetours() {
   const abo = etatMA.abonnement;
   const max = maxAllersRetours(abo);
   const valeur = Math.min(etatMA.allersRetours[abo], max);
@@ -613,14 +611,22 @@ function mettreAJourCurseurAllersRetours() {
   curseur.step = PAS_ALLERS_RETOURS;
   curseur.value = valeur;
   document.getElementById("valeur-ar").textContent = formatNombre(valeur);
+
+  const choix = VILLES_FOCUS.find(v => v.gare === etatMA.ville);
+  const liaison = DONNEES_MAX_ACTIF.liaisons.find(l => l.gare === etatMA.ville && l.gareParis === GARE_REFERENCE_FOCUS);
+  const prixMois = liaison ? liaison.prix[abo] : null;
+  const trajets = trajetsParAn(valeur);
+  document.getElementById("prix-trajet-ar").innerHTML = prixMois === null
+    ? `${echapperHTML(choix.court)} : non proposé en ${NOMS_ABONNEMENT[abo]}`
+    // abonnement payé 12 mois, réparti sur les trajets effectués dans l'année
+    : `<strong>${formatEuros(prixMois * 12 / trajets, 2)}</strong> par trajet · ${echapperHTML(choix.court)} ↔ Paris Gare de Lyon`;
   document.getElementById("detail-ar").textContent =
-    `${formatNombre(trajetsParAn(valeur), 0)} trajets/an sur ${DONNEES_MAX_ACTIF.quota[abo]} · max ${formatNombre(max)}`;
+    `${formatNombre(trajets, 0)} trajets par an sur les ${DONNEES_MAX_ACTIF.quota[abo]} autorisés · maximum ${formatNombre(max)} A/R par semaine`;
 }
 
 function changerAllersRetours(valeur) {
   etatMA.allersRetours[etatMA.abonnement] = Number(valeur);
-  mettreAJourCurseurAllersRetours();
-  dessinerFocus();   // seuls les chiffres clés dépendent du rythme
+  mettreAJourOutilAllersRetours();
 }
 
 function changerGare(gare) {
