@@ -190,15 +190,15 @@ Exclus du comptage : OUIGO, TER, Intercités (accès dépendant des régions), I
 
 ### Contenu de la page (de haut en bas)
 
-- **Barre de sélection** : abonnement (MAX ACTIF / MAX ACTIF+) et filtre par gare parisienne, et à droite un petit outil
-  indépendant dans un encadré rouge : curseur « A/R par semaine » (pas de 0,5, valeur mémorisée par abonnement, défaut = maximum). Maximum = quota annuel / (2 × 47 semaines
-  de déplacement), arrondi au 0,5 inférieur : 2,5 (MAX ACTIF) et 4,5 (MAX ACTIF+). Constantes `SEMAINES_DEPLACEMENT_PAR_AN`
-  et `PAS_ALLERS_RETOURS`. Affiche juste en dessous le prix par trajet de la ville du focus (↔ Paris Gare de Lyon).
-  Bouger le curseur ne redessine que cet encadré (`mettreAJourOutilAllersRetours()`), jamais les graphiques.
-  Mise en page en grille : écran large (> 1400 px) filtres et résumé à gauche, outil en haut à droite ;
-  en dessous, filtres, outil puis résumé empilés
-- **Focus sur une ville** (menu déroulant, constante `VILLES_FOCUS` : Montbard, Dijon, Besançon Franche-Comté TGV),
+- **Barre de sélection** : abonnement (MAX ACTIF / MAX ACTIF+) et filtre par gare parisienne, puis une phrase de résumé
+- **Focus sur une ville** (constante `VILLES_FOCUS` : Montbard, Dijon, Besançon Franche-Comté TGV),
   comparée aux liaisons de `GARE_REFERENCE_FOCUS` (Paris Gare de Lyon) et à toutes les liaisons de l'abonnement :
+  - à droite du titre, un encadré rouge regroupe le choix de la ville (`#select-ville`, met à jour toute la page) et un
+    curseur « A/R par semaine » (pas de 0,5, valeur mémorisée par abonnement, défaut = maximum). Maximum = quota annuel /
+    (2 × 47 semaines de déplacement), arrondi au 0,5 inférieur : 2,5 (MAX ACTIF) et 4,5 (MAX ACTIF+). Constantes
+    `SEMAINES_DEPLACEMENT_PAR_AN` et `PAS_ALLERS_RETOURS`. Affiche juste en dessous le prix par trajet de la ville
+    (↔ Paris Gare de Lyon). Bouger le curseur ne redessine que cet encadré (`mettreAJourOutilAllersRetours()`), jamais
+    les graphiques. Sur mobile, l'encadré passe sous le titre, en pleine largeur
   - 3 jauges demi-cercle (prix au km, prix par train quotidien, indice de service) : part des autres liaisons devancées, rangs
   - indice de service = distance × trains par jour (A+R) / prix mensuel (km de train par jour pour 1 € d'abonnement)
   - barres côte à côte « ville / moyenne gare de Lyon / moyenne toutes liaisons » (prix, distance, trains/jour),
