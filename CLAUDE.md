@@ -194,7 +194,9 @@ Exclus du comptage : OUIGO, TER, Intercités (accès dépendant des régions), I
   indépendant dans un encadré rouge : curseur « A/R par semaine » (pas de 0,5, valeur mémorisée par abonnement, défaut = maximum). Maximum = quota annuel / (2 × 47 semaines
   de déplacement), arrondi au 0,5 inférieur : 2,5 (MAX ACTIF) et 4,5 (MAX ACTIF+). Constantes `SEMAINES_DEPLACEMENT_PAR_AN`
   et `PAS_ALLERS_RETOURS`. Affiche juste en dessous le prix par trajet de la ville du focus (↔ Paris Gare de Lyon).
-  Bouger le curseur ne redessine que cet encadré (`mettreAJourOutilAllersRetours()`), jamais les graphiques
+  Bouger le curseur ne redessine que cet encadré (`mettreAJourOutilAllersRetours()`), jamais les graphiques.
+  Mise en page en grille : écran large (> 1400 px) filtres et résumé à gauche, outil en haut à droite ;
+  en dessous, filtres, outil puis résumé empilés
 - **Focus sur une ville** (menu déroulant, constante `VILLES_FOCUS` : Montbard, Dijon, Besançon Franche-Comté TGV),
   comparée aux liaisons de `GARE_REFERENCE_FOCUS` (Paris Gare de Lyon) et à toutes les liaisons de l'abonnement :
   - 3 jauges demi-cercle (prix au km, prix par train quotidien, indice de service) : part des autres liaisons devancées, rangs
