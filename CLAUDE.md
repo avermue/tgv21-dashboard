@@ -195,12 +195,12 @@ Exclus du comptage : OUIGO, TER, Intercités (accès dépendant des régions), I
   comparée aux liaisons de `GARE_REFERENCE_FOCUS` (Paris Gare de Lyon) et à toutes les liaisons de l'abonnement :
   - 3 jauges demi-cercle (prix au km, prix par train quotidien, indice de service) : part des autres liaisons devancées, rangs
   - indice de service = distance × trains par jour (A+R) / prix mensuel (km de train par jour pour 1 € d'abonnement)
-  - barres côte à côte « ville / moyenne gare de Lyon / moyenne toutes liaisons » (prix, distance, trains/jour)
-  - chiffres clés (prix annuel, prix par trajet à quota plein, trains par sens, écart à la moyenne, Lyria)
+  - barres côte à côte « ville / moyenne gare de Lyon / moyenne toutes liaisons » (prix, distance, trains/jour),
+    avec à leur droite les chiffres clés (prix annuel, prix par trajet à quota plein, trains par sens, Lyria)
 - **Histogrammes horizontaux** triés du moins intéressant (en haut) au plus intéressant (en bas) : prix au km, prix par
   train quotidien (A+R). Toutes les liaisons sont toujours affichées (le but est de montrer l'inégalité des tarifs),
-  avec un trait pointillé à la moyenne et une phrase de constat (écart entre extrêmes, rang de la ville choisie)
-- **Nuage de points** prix mensuel / distance
+  avec un trait pointillé à la moyenne (étiquette au-dessus des barres) et une phrase de constat (écart entre
+  extrêmes, rang de la ville choisie)
 - **Tableau des données brutes** (toutes les liaisons, les deux abonnements), triable par en-tête, export CSV
 - La ville du focus est mise en avant en bleu dans les graphiques et le tableau
 

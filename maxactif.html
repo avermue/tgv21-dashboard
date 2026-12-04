@@ -69,13 +69,15 @@
         </div>
         <p class="note-jauge">Jauge : part des liaisons (toutes gares parisiennes) que cette ville devance. 100 % = la plus intéressante. L'indice de service combine les trois critères : plus la liaison est longue et desservie pour un prix donné, plus il est élevé.</p>
 
-        <div class="bloc-focus-bas">
-          <h3 class="titre-bloc-focus">Comparaison aux moyennes</h3>
-          <div id="comparaison-moyennes"></div>
-        </div>
-        <div class="bloc-focus-bas">
-          <h3 class="titre-bloc-focus">Chiffres clés</h3>
-          <ul id="chiffres-cles" class="chiffres-cles"></ul>
+        <div class="grille-focus-bas">
+          <div>
+            <h3 class="titre-bloc-focus">Comparaison aux moyennes</h3>
+            <div id="comparaison-moyennes"></div>
+          </div>
+          <div>
+            <h3 class="titre-bloc-focus">Chiffres clés</h3>
+            <ul id="chiffres-cles" class="chiffres-cles"></ul>
+          </div>
         </div>
       </section>
 
@@ -111,19 +113,6 @@
           <span class="pastille pastille-principale"></span> Liaisons
           <span class="pastille pastille-mise-en-avant"></span> <span id="legende-mises-en-avant"></span>
         </p>
-
-        <div id="conteneur-graphiques-3">
-          <section class="graphique-section">
-            <h2>Prix mensuel en fonction de la distance</h2>
-            <p class="sous-titre">Chaque point est une liaison · plus un point est bas et à droite, plus le kilomètre est bon marché</p>
-            <div class="boutons-liaison">
-              <button class="btn-export" onclick="exporterGraphiqueMA('nuage', 'max-actif-prix-distance')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
-            </div>
-            <div class="canvas-wrapper">
-              <canvas id="graph-nuage"></canvas>
-            </div>
-          </section>
-        </div>
 
       </div>
 

@@ -14,9 +14,9 @@ const COULEURS_MA = {
 // Villes proposées dans le menu « Focus sur une ville » (nom de la gare de province).
 // La ville choisie est aussi mise en avant (en bleu) dans les graphiques.
 const VILLES_FOCUS = [
-  { gare: "Montbard",                   libelle: "Montbard" },
-  { gare: "Dijon Ville",                libelle: "Dijon" },
-  { gare: "Besançon Franche-Comté TGV", libelle: "Besançon (Franche-Comté TGV)" }
+  { gare: "Montbard",                   libelle: "Montbard",                     court: "Montbard" },
+  { gare: "Dijon Ville",                libelle: "Dijon",                        court: "Dijon" },
+  { gare: "Besançon Franche-Comté TGV", libelle: "Besançon (Franche-Comté TGV)", court: "Besançon" }
 ];
 
 // Gare parisienne servant de référence dans le focus (toutes les villes du menu y arrivent)
@@ -139,9 +139,12 @@ const pluginLigneMoyenne = {
     ctx.setLineDash([]);
     ctx.fillStyle = "#333";
     ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+    // Étiquette au-dessus de la zone des barres, centrée sur le trait (sans déborder)
+    const largeur = ctx.measureText(opt.texte).width;
+    const xTexte = Math.min(Math.max(x - largeur / 2, chartArea.left), chartArea.right - largeur);
     ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    ctx.fillText(opt.texte, x + 4, chartArea.top + 2);
+    ctx.textBaseline = "bottom";
+    ctx.fillText(opt.texte, xTexte, chartArea.top - 4);
     ctx.restore();
   }
 };
@@ -181,7 +184,7 @@ function dessinerHistogramme(cle, valeur, axeX, formatVal) {
       responsive: true,
       maintainAspectRatio: false,
       animation: { duration: 300 },
-      layout: { padding: { top: 16 } },
+      layout: { padding: { top: 22 } },
       plugins: {
         legend: { display: false },
         ligneMoyenne: { valeur: moy, texte: `moyenne ${formatVal(moy)}` },
@@ -251,58 +254,6 @@ function detailCommun(l) {
   if (l.noteDistance) lignes.push(l.noteDistance);
   if (l.note) lignes.push(l.note);
   return lignes;
-}
-
-function dessinerNuage() {
-  const lignes = liaisonsVisibles();
-  const base = COULEURS_MA[etatMA.abonnement];
-  const ville = VILLES_FOCUS.find(v => v.gare === etatMA.ville);
-
-  const point = l => ({ x: l.distanceKm, y: l.prixMois, ligne: l });
-  const config = {
-    type: "scatter",
-    data: {
-      datasets: [
-        {
-          label: "Liaisons",
-          data: lignes.filter(l => !l.miseEnAvant).map(point),
-          backgroundColor: base,
-          pointRadius: 5,
-          pointHoverRadius: 7
-        },
-        {
-          label: ville ? ville.libelle : etatMA.ville,
-          data: lignes.filter(l => l.miseEnAvant).map(point),
-          backgroundColor: COULEURS_MA.miseEnAvant,
-          pointRadius: 7,
-          pointHoverRadius: 9
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: { duration: 300 },
-      plugins: {
-        legend: { display: true, position: "bottom" },
-        tooltip: {
-          callbacks: {
-            title: items => items[0].raw.ligne.gare + " ↔ " + items[0].raw.ligne.gareParis,
-            label: item => `${formatNombre(item.raw.x, 0)} km · ${formatEuros(item.raw.y)} / mois`,
-            afterLabel: item => `${formatEuros(item.raw.ligne.prixKm, 2)} par km`
-          }
-        }
-      },
-      scales: {
-        x: { title: { display: true, text: "Distance parcourue (km)" }, grid: { color: COULEURS_MA.grille } },
-        y: { title: { display: true, text: "Prix mensuel (€)" }, grid: { color: COULEURS_MA.grille } }
-      }
-    },
-    plugins: [pluginFondBlanc]
-  };
-
-  if (graphiquesMA.nuage) graphiquesMA.nuage.destroy();
-  graphiquesMA.nuage = new Chart(document.getElementById("graph-nuage"), config);
 }
 
 
@@ -417,9 +368,9 @@ function dessinerFocus() {
   // Comparaison aux moyennes
   const moy = (groupe, f) => moyenne(groupe.map(f).filter(v => v !== null));
   const comparer = (titre, f, format) => blocComparaison(titre, [
-    { nom: choix.libelle, valeur: f(ville), ville: true },
-    { nom: "Moyenne gare de Lyon", valeur: moy(garesDeLyon, f) },
-    { nom: "Moyenne toutes liaisons", valeur: moy(toutes, f) }
+    { nom: choix.court, valeur: f(ville), ville: true },
+    { nom: "Moy. gare de Lyon", valeur: moy(garesDeLyon, f) },
+    { nom: "Moy. toutes liaisons", valeur: moy(toutes, f) }
   ], format);
 
   document.getElementById("comparaison-moyennes").innerHTML = [
@@ -429,13 +380,10 @@ function dessinerFocus() {
   ].join("");
 
   // Chiffres clés
-  const moyGdl = moy(garesDeLyon, l => l.prixMois);
-  const ecartGdl = (ville.prixMois - moyGdl) / moyGdl * 100;
   const items = [
     `<strong>${formatEuros(ville.prixMois)}</strong> par mois, soit <strong>${formatEuros(ville.prixMois * 12)}</strong> par an`,
     `<strong>${formatEuros(ville.prixTrajet, 2)}</strong> par trajet si les ${DONNEES_MAX_ACTIF.quota[abo]} réservations annuelles sont utilisées`,
-    `<strong>${formatNombre(ville.trainsAller)}</strong> trains directs par jour depuis Paris, <strong>${formatNombre(ville.trainsRetour)}</strong> vers Paris (${abo === "actif" ? "lundi-jeudi" : "moyenne sur 7 jours"})`,
-    `Prix ${ecartGdl >= 0 ? "supérieur" : "inférieur"} de <strong>${formatNombre(Math.abs(ecartGdl), 1)} %</strong> à la moyenne des liaisons de la gare de Lyon`
+    `<strong>${formatNombre(ville.trainsAller)}</strong> trains directs par jour depuis Paris, <strong>${formatNombre(ville.trainsRetour)}</strong> vers Paris (${abo === "actif" ? "lundi-jeudi" : "moyenne sur 7 jours"})`
   ];
   if (ville.lyria) items.push("Comprend des TGV Lyria, acceptés avec l'abonnement");
   if (ville.noteDistance) items.push(echapperHTML(ville.noteDistance));
@@ -570,7 +518,6 @@ function dessinerTout() {
   dessinerHistogramme("prixTrain", l => l.prixTrain,
     `${nom} — € par mois et par train quotidien`, v => `${formatEuros(v, 1)} par train quotidien`);
 
-  dessinerNuage();
   dessinerTableau();
   mettreAJourResume();
   mettreAJourLegende();
