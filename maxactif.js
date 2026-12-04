@@ -6,12 +6,24 @@
 const COULEURS_MA = {
   actif:        "#9C0C35",   // rouge MAX ACTIF (logo officiel SNCF)
   actifPlus:    "#c4466b",   // rouge clair pour MAX ACTIF+
-  miseEnAvant:  "#003189",   // bleu SNCF du site, pour les liaisons suivies
+  miseEnAvant:  "#003189",   // bleu SNCF du site, pour la ville suivie
+  fondJauge:    "#e6e6e6",
   grille:       "rgba(0, 0, 0, 0.06)"
 };
 
-// Liaisons affichées dans une autre couleur (nom de la gare de province)
-const LIAISONS_MISES_EN_AVANT = ["Montbard"];
+// Villes proposées dans le menu « Focus sur une ville » (nom de la gare de province).
+// La ville choisie est aussi mise en avant (en bleu) dans les graphiques.
+const VILLES_FOCUS = [
+  { gare: "Montbard",                   libelle: "Montbard" },
+  { gare: "Dijon Ville",                libelle: "Dijon" },
+  { gare: "Besançon Franche-Comté TGV", libelle: "Besançon (Franche-Comté TGV)" }
+];
+
+// Gare parisienne servant de référence dans le focus (toutes les villes du menu y arrivent)
+const GARE_REFERENCE_FOCUS = "Paris Gare de Lyon";
+
+// Vue compacte des histogrammes : nombre de liaisons gardées en haut et en bas
+const NB_COMPACT = 8;
 
 const NOMS_ABONNEMENT = { actif: "MAX ACTIF", actifPlus: "MAX ACTIF+" };
 
@@ -24,8 +36,11 @@ const GARES_PARIS_COURTES = {
 };
 
 const etatMA = {
-  abonnement: "actif",   // "actif" | "actifPlus"
-  gare: "toutes"         // "toutes" | nom complet de la gare parisienne
+  abonnement: "actif",            // "actif" | "actifPlus"
+  gare: "toutes",                 // "toutes" | nom complet de la gare parisienne
+  ville: VILLES_FOCUS[0].gare,    // ville du focus, mise en avant dans les graphiques
+  toutAfficher: false,            // false = vue compacte des histogrammes
+  tri: { cle: "gareParis", sens: 1 }
 };
 
 const graphiquesMA = {};
@@ -35,28 +50,36 @@ const graphiquesMA = {};
 // DONNÉES DÉRIVÉES
 // ============================================
 
-function liaisonsVisibles() {
-  const abo = etatMA.abonnement;
+// Calcule les indicateurs d'une liaison pour un abonnement donné
+function indicateurs(l, abo) {
+  const t = l.trains[abo];
+  const trainsJour = t.aller + t.retour;
+  const prix = l.prix[abo];
+  return {
+    ...l,
+    libelle: `${l.gare} · ${GARES_PARIS_COURTES[l.gareParis]}`,
+    prixMois: prix,
+    trainsAller: t.aller,
+    trainsRetour: t.retour,
+    trainsJour,
+    prixKm: prix / l.distanceKm,
+    prixTrain: trainsJour > 0 ? prix / trainsJour : null,
+    prixTrajet: prix * 12 / DONNEES_MAX_ACTIF.quota[abo],
+    miseEnAvant: l.gare === etatMA.ville
+  };
+}
+
+// Liaisons proposées pour l'abonnement choisi (toutes gares parisiennes)
+function liaisonsAbonnement(abo = etatMA.abonnement) {
   return DONNEES_MAX_ACTIF.liaisons
     .filter(l => l.prix[abo] !== null)
-    .filter(l => etatMA.gare === "toutes" || l.gareParis === etatMA.gare)
-    .map(l => {
-      const t = l.trains[abo];
-      const trainsJour = t.aller + t.retour;
-      const prix = l.prix[abo];
-      return {
-        ...l,
-        libelle: `${l.gare} · ${GARES_PARIS_COURTES[l.gareParis]}`,
-        prixMois: prix,
-        trainsAller: t.aller,
-        trainsRetour: t.retour,
-        trainsJour,
-        prixKm: prix / l.distanceKm,
-        prixTrain: trainsJour > 0 ? prix / trainsJour : null,
-        prixTrajet: prix * 12 / DONNEES_MAX_ACTIF.quota[abo],
-        miseEnAvant: LIAISONS_MISES_EN_AVANT.includes(l.gare)
-      };
-    });
+    .map(l => indicateurs(l, abo));
+}
+
+// Liaisons visibles dans les graphiques (abonnement + filtre de gare)
+function liaisonsVisibles() {
+  return liaisonsAbonnement()
+    .filter(l => etatMA.gare === "toutes" || l.gareParis === etatMA.gare);
 }
 
 function formatEuros(v, decimales = 0) {
@@ -65,6 +88,14 @@ function formatEuros(v, decimales = 0) {
 
 function formatNombre(v, decimales = 1) {
   return v.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: decimales });
+}
+
+function moyenne(valeurs) {
+  return valeurs.length ? valeurs.reduce((a, b) => a + b, 0) / valeurs.length : null;
+}
+
+function echapperHTML(texte) {
+  return String(texte).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 
@@ -85,31 +116,50 @@ const pluginFondBlanc = {
   }
 };
 
-function couleursBarres(lignes) {
-  const base = COULEURS_MA[etatMA.abonnement];
-  return lignes.map(l => (l.miseEnAvant ? COULEURS_MA.miseEnAvant : base));
-}
-
 // Ajuste la hauteur du conteneur au nombre de barres (barres horizontales)
 function ajusterHauteur(idWrap, nbBarres) {
   const wrap = document.getElementById(idWrap);
-  wrap.style.height = `${Math.max(220, nbBarres * 22 + 70)}px`;
+  wrap.style.height = `${Math.max(220, nbBarres * 20 + 70)}px`;
 }
 
 /**
- * Histogramme horizontal générique, trié du moins intéressant (en haut)
- * au plus intéressant (en bas).
- * @param cle       identifiant du graphique (prixKm, prixTrain, trains, prix)
+ * Vue compacte : les NB_COMPACT premières et dernières liaisons, plus la ville
+ * suivie si elle est au milieu, séparées par une ligne « … N autres liaisons ».
+ * Les lignes sont déjà triées ; une ligne séparatrice a separateur = true.
+ */
+function compacter(lignes) {
+  if (etatMA.toutAfficher || lignes.length <= 2 * NB_COMPACT + 3) return lignes;
+  const garder = new Set();
+  lignes.forEach((l, i) => {
+    if (i < NB_COMPACT || i >= lignes.length - NB_COMPACT || l.miseEnAvant) garder.add(i);
+  });
+  const resultat = [];
+  let masquees = 0;
+  lignes.forEach((l, i) => {
+    if (garder.has(i)) {
+      if (masquees) resultat.push({ separateur: true, libelle: `… ${masquees} autres liaisons …` });
+      masquees = 0;
+      resultat.push(l);
+    } else {
+      masquees++;
+    }
+  });
+  return resultat;
+}
+
+/**
+ * Histogramme horizontal trié du moins intéressant (en haut) au plus intéressant (en bas).
+ * @param cle       identifiant du graphique (prixKm, prixTrain)
  * @param valeur    fonction ligne → valeur affichée (null = ligne exclue)
- * @param ordre     "decroissant" si une valeur haute est moins intéressante
  * @param axeX      titre de l'axe des valeurs
  * @param formatVal formatage de la valeur dans l'infobulle
- * @param detail    fonction ligne → lignes supplémentaires d'infobulle
  */
-function dessinerHistogramme(cle, valeur, ordre, axeX, formatVal, detail) {
-  const lignes = liaisonsVisibles()
+function dessinerHistogramme(cle, valeur, axeX, formatVal) {
+  const triees = liaisonsVisibles()
     .filter(l => valeur(l) !== null)
-    .sort((a, b) => (ordre === "decroissant" ? valeur(b) - valeur(a) : valeur(a) - valeur(b)));
+    .sort((a, b) => valeur(b) - valeur(a));   // valeur haute = moins intéressant = en haut
+  const lignes = compacter(triees);
+  const base = COULEURS_MA[etatMA.abonnement];
 
   ajusterHauteur(`wrap-${cle}`, lignes.length);
 
@@ -119,8 +169,8 @@ function dessinerHistogramme(cle, valeur, ordre, axeX, formatVal, detail) {
       labels: lignes.map(l => l.libelle),
       datasets: [{
         label: axeX,
-        data: lignes.map(valeur),
-        backgroundColor: couleursBarres(lignes),
+        data: lignes.map(l => (l.separateur ? null : valeur(l))),
+        backgroundColor: lignes.map(l => (l.miseEnAvant ? COULEURS_MA.miseEnAvant : base)),
         borderRadius: 3,
         barPercentage: 0.8,
         categoryPercentage: 0.9
@@ -134,10 +184,11 @@ function dessinerHistogramme(cle, valeur, ordre, axeX, formatVal, detail) {
       plugins: {
         legend: { display: false },
         tooltip: {
+          filter: item => !lignes[item.dataIndex].separateur,
           callbacks: {
             title: items => lignes[items[0].dataIndex].gare + " ↔ " + lignes[items[0].dataIndex].gareParis,
             label: item => formatVal(item.raw),
-            afterLabel: item => detail(lignes[item.dataIndex])
+            afterLabel: item => detailCommun(lignes[item.dataIndex])
           }
         }
       },
@@ -150,8 +201,13 @@ function dessinerHistogramme(cle, valeur, ordre, axeX, formatVal, detail) {
         y: {
           ticks: {
             autoSkip: false,
-            font: { size: 11 },
-            color: ctx => (lignes[ctx.index] && lignes[ctx.index].miseEnAvant ? COULEURS_MA.miseEnAvant : "#333")
+            font: ctx => ({ size: 11, style: lignes[ctx.index] && lignes[ctx.index].separateur ? "italic" : "normal" }),
+            color: ctx => {
+              const l = lignes[ctx.index];
+              if (!l) return "#333";
+              if (l.separateur) return "#888";
+              return l.miseEnAvant ? COULEURS_MA.miseEnAvant : "#333";
+            }
           },
           grid: { display: false }
         }
@@ -179,6 +235,7 @@ function detailCommun(l) {
 function dessinerNuage() {
   const lignes = liaisonsVisibles();
   const base = COULEURS_MA[etatMA.abonnement];
+  const ville = VILLES_FOCUS.find(v => v.gare === etatMA.ville);
 
   const point = l => ({ x: l.distanceKm, y: l.prixMois, ligne: l });
   const config = {
@@ -193,7 +250,7 @@ function dessinerNuage() {
           pointHoverRadius: 7
         },
         {
-          label: LIAISONS_MISES_EN_AVANT.join(", "),
+          label: ville ? ville.libelle : etatMA.ville,
           data: lignes.filter(l => l.miseEnAvant).map(point),
           backgroundColor: COULEURS_MA.miseEnAvant,
           pointRadius: 7,
@@ -227,31 +284,286 @@ function dessinerNuage() {
   graphiquesMA.nuage = new Chart(document.getElementById("graph-nuage"), config);
 }
 
-function dessinerTout() {
-  const nom = NOMS_ABONNEMENT[etatMA.abonnement];
 
-  dessinerHistogramme("prixKm", l => l.prixKm, "decroissant",
-    `${nom} — € par mois et par km`, v => `${formatEuros(v, 2)} par km`, detailCommun);
+// ============================================
+// FOCUS SUR UNE VILLE
+// ============================================
 
-  dessinerHistogramme("prixTrain", l => l.prixTrain, "decroissant",
-    `${nom} — € par mois et par train quotidien`, v => `${formatEuros(v, 1)} par train quotidien`, detailCommun);
+// Indicateurs du focus : sens = 1 si une valeur basse est meilleure, -1 sinon
+const INDICATEURS_FOCUS = [
+  { cle: "prixKm",    sens: 1,  format: v => `${formatEuros(v, 2)} / km`,      titre: "Prix au km" },
+  { cle: "prixTrain", sens: 1,  format: v => `${formatEuros(v, 1)} / train`,   titre: "Prix par train quotidien" },
+  { cle: "trains",    sens: -1, format: v => `${formatNombre(v)} trains / jour`, titre: "Trains par jour (A+R)" }
+];
 
-  dessinerHistogramme("trains", l => l.trainsJour, "croissant",
-    `${nom} — trains directs par jour (aller + retour)`, v => `${formatNombre(v)} trains par jour`, detailCommun);
+const valeurIndicateur = (l, cle) => (cle === "trains" ? l.trainsJour : l[cle]);
 
-  dessinerHistogramme("prix", l => l.prixMois, "decroissant",
-    `${nom} — € TTC par mois`, v => `${formatEuros(v)} / mois`,
-    l => [`Soit ${formatEuros(l.prixTrajet, 2)} par trajet si les ${DONNEES_MAX_ACTIF.quota[etatMA.abonnement]} réservations annuelles sont utilisées`]
-      .concat(detailCommun(l).slice(1)));
+// Rang (1 = meilleur) et part des autres liaisons devancées
+function classement(ville, groupe, ind) {
+  const valides = groupe.filter(l => valeurIndicateur(l, ind.cle) !== null);
+  const v = valeurIndicateur(ville, ind.cle);
+  const meilleures = valides.filter(l => ind.sens * valeurIndicateur(l, ind.cle) < ind.sens * v).length;
+  const devancees = valides.filter(l => ind.sens * valeurIndicateur(l, ind.cle) > ind.sens * v).length;
+  return {
+    rang: meilleures + 1,
+    total: valides.length,
+    part: valides.length > 1 ? devancees / (valides.length - 1) : 1
+  };
+}
 
-  dessinerNuage();
-  mettreAJourResume();
+// Texte au centre des jauges
+const pluginTexteJauge = {
+  id: "texteJauge",
+  afterDraw(chart) {
+    const texte = chart.options.plugins.texteJauge && chart.options.plugins.texteJauge.texte;
+    if (!texte) return;
+    const { ctx, chartArea } = chart;
+    ctx.save();
+    ctx.fillStyle = "#333";
+    ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(texte, (chartArea.left + chartArea.right) / 2, chartArea.bottom - 4);
+    ctx.restore();
+  }
+};
+
+function dessinerJauge(cle, part, couleur) {
+  const config = {
+    type: "doughnut",
+    data: {
+      datasets: [{
+        data: [part * 100, 100 - part * 100],
+        backgroundColor: [couleur, COULEURS_MA.fondJauge],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      rotation: -90,
+      circumference: 180,
+      cutout: "68%",
+      animation: { duration: 300 },
+      plugins: {
+        legend: { display: false },
+        tooltip: { enabled: false },
+        texteJauge: { texte: `${Math.round(part * 100)} %` }
+      }
+    },
+    plugins: [pluginTexteJauge]
+  };
+  if (graphiquesMA[`jauge-${cle}`]) graphiquesMA[`jauge-${cle}`].destroy();
+  graphiquesMA[`jauge-${cle}`] = new Chart(document.getElementById(`jauge-${cle}`), config);
+}
+
+// Barres HTML « ville / moyenne Gare de Lyon / moyenne toutes liaisons »
+function blocComparaison(titre, lignes, format) {
+  const max = Math.max(...lignes.map(l => l.valeur));
+  const rangees = lignes.map(l => `
+      <div class="barre-comparaison${l.ville ? " barre-ville" : ""}">
+        <span class="etiquette-barre">${echapperHTML(l.nom)}</span>
+        <span class="piste-barre"><span class="remplissage-barre" style="width:${(l.valeur / max * 100).toFixed(1)}%"></span></span>
+        <span class="valeur-barre">${echapperHTML(format(l.valeur))}</span>
+      </div>`).join("");
+  return `<div class="bloc-comparaison"><h4>${echapperHTML(titre)}</h4>${rangees}</div>`;
+}
+
+function dessinerFocus() {
+  const abo = etatMA.abonnement;
+  const toutes = liaisonsAbonnement(abo);
+  const garesDeLyon = toutes.filter(l => l.gareParis === GARE_REFERENCE_FOCUS);
+  const choix = VILLES_FOCUS.find(v => v.gare === etatMA.ville);
+  const ville = toutes.find(l => l.gare === etatMA.ville && l.gareParis === GARE_REFERENCE_FOCUS);
+
+  document.getElementById("sous-titre-focus").textContent = ville
+    ? `${choix.libelle} ↔ ${GARE_REFERENCE_FOCUS}, ${NOMS_ABONNEMENT[abo]} : comparée aux ${garesDeLyon.length} liaisons de la gare de Lyon et aux ${toutes.length} liaisons de toutes les gares parisiennes`
+    : `${choix.libelle} : liaison non proposée en ${NOMS_ABONNEMENT[abo]}`;
+  if (!ville) return;
+
+  const couleur = COULEURS_MA.miseEnAvant;
+
+  // Jauges + rangs
+  for (const ind of INDICATEURS_FOCUS) {
+    const cTout = classement(ville, toutes, ind);
+    const cGdl = classement(ville, garesDeLyon, ind);
+    dessinerJauge(ind.cle, cTout.part, couleur);
+    document.getElementById(`valeur-${ind.cle}`).textContent = ind.format(valeurIndicateur(ville, ind.cle));
+    document.getElementById(`rangs-${ind.cle}`).textContent =
+      `${cTout.rang}ᵉ sur ${cTout.total} toutes gares · ${cGdl.rang}ᵉ sur ${cGdl.total} gare de Lyon`;
+  }
+
+  // Comparaison aux moyennes
+  const moy = (groupe, f) => moyenne(groupe.map(f).filter(v => v !== null));
+  const comparer = (titre, f, format) => blocComparaison(titre, [
+    { nom: choix.libelle, valeur: f(ville), ville: true },
+    { nom: "Moyenne gare de Lyon", valeur: moy(garesDeLyon, f) },
+    { nom: "Moyenne toutes liaisons", valeur: moy(toutes, f) }
+  ], format);
+
+  document.getElementById("comparaison-moyennes").innerHTML = [
+    comparer("Prix mensuel", l => l.prixMois, v => formatEuros(v)),
+    comparer("Distance", l => l.distanceKm, v => `${formatNombre(v, 0)} km`),
+    comparer("Prix au km", l => l.prixKm, v => formatEuros(v, 2)),
+    comparer("Trains par jour (A+R)", l => l.trainsJour, v => formatNombre(v))
+  ].join("");
+
+  // Chiffres clés
+  const autre = abo === "actif" ? "actifPlus" : "actif";
+  const prixActif = ville.prix.actif;
+  const prixPlus = ville.prix.actifPlus;
+  const moyGdl = moy(garesDeLyon, l => l.prixMois);
+  const ecartGdl = (ville.prixMois - moyGdl) / moyGdl * 100;
+  const items = [
+    `<strong>${formatEuros(ville.prixMois)}</strong> par mois, soit <strong>${formatEuros(ville.prixMois * 12)}</strong> par an`,
+    `<strong>${formatEuros(ville.prixTrajet, 2)}</strong> par trajet si les ${DONNEES_MAX_ACTIF.quota[abo]} réservations annuelles sont utilisées`,
+    `<strong>${formatNombre(ville.trainsAller)}</strong> trains directs par jour depuis Paris, <strong>${formatNombre(ville.trainsRetour)}</strong> vers Paris (${abo === "actif" ? "lundi-jeudi" : "moyenne sur 7 jours"})`,
+    `Prix ${ecartGdl >= 0 ? "supérieur" : "inférieur"} de <strong>${formatNombre(Math.abs(ecartGdl), 1)} %</strong> à la moyenne des liaisons de la gare de Lyon`
+  ];
+  if (prixActif !== null && prixPlus !== null) {
+    const surcout = prixPlus - prixActif;
+    items.push(`MAX ACTIF+ coûte <strong>${formatEuros(surcout)}</strong> de plus par mois que MAX ACTIF, soit <strong>${formatEuros(surcout * 12 / 200, 2)}</strong> par réservation supplémentaire (200 de plus par an, week-ends inclus)`);
+  } else if (ville.prix[autre] === null) {
+    items.push(`${NOMS_ABONNEMENT[autre]} n'est pas proposé sur cette liaison`);
+  }
+  if (ville.lyria) items.push("Comprend des TGV Lyria, acceptés avec l'abonnement");
+  if (ville.noteDistance) items.push(echapperHTML(ville.noteDistance));
+  document.getElementById("chiffres-cles").innerHTML = items.map(t => `<li>${t}</li>`).join("");
+}
+
+function construireMenuVilles() {
+  const select = document.getElementById("select-ville");
+  select.innerHTML = VILLES_FOCUS
+    .map(v => `<option value="${echapperHTML(v.gare)}"${v.gare === etatMA.ville ? " selected" : ""}>${echapperHTML(v.libelle)}</option>`)
+    .join("");
+}
+
+function changerVille(gare) {
+  etatMA.ville = gare;
+  dessinerTout();
 }
 
 
 // ============================================
-// BOUTONS ET RÉSUMÉ
+// TABLEAU DES DONNÉES BRUTES
 // ============================================
+
+// Une ligne du tableau par liaison, avec les deux abonnements
+function lignesTableau() {
+  return DONNEES_MAX_ACTIF.liaisons
+    .filter(l => etatMA.gare === "toutes" || l.gareParis === etatMA.gare)
+    .map(l => {
+      const parTrain = abo => {
+        const n = l.trains[abo].aller + l.trains[abo].retour;
+        return l.prix[abo] !== null && n > 0 ? l.prix[abo] / n : null;
+      };
+      return {
+        gareParis: l.gareParis,
+        gare: l.gare,
+        distanceKm: l.distanceKm,
+        prixActif: l.prix.actif,
+        allerActif: l.prix.actif !== null ? l.trains.actif.aller : null,
+        retourActif: l.prix.actif !== null ? l.trains.actif.retour : null,
+        prixTrainActif: parTrain("actif"),
+        prixActifPlus: l.prix.actifPlus,
+        allerActifPlus: l.trains.actifPlus.aller,
+        retourActifPlus: l.trains.actifPlus.retour,
+        prixTrainActifPlus: parTrain("actifPlus"),
+        miseEnAvant: l.gare === etatMA.ville
+      };
+    });
+}
+
+const COLONNES_TABLEAU = [
+  { cle: "gareParis" }, { cle: "gare" },
+  { cle: "distanceKm", f: v => formatNombre(v, 0) },
+  { cle: "prixActif", f: v => formatEuros(v) },
+  { cle: "allerActif", f: v => formatNombre(v, 2) },
+  { cle: "retourActif", f: v => formatNombre(v, 2) },
+  { cle: "prixTrainActif", f: v => formatEuros(v, 1) },
+  { cle: "prixActifPlus", f: v => formatEuros(v) },
+  { cle: "allerActifPlus", f: v => formatNombre(v, 2) },
+  { cle: "retourActifPlus", f: v => formatNombre(v, 2) },
+  { cle: "prixTrainActifPlus", f: v => formatEuros(v, 1) }
+];
+
+function dessinerTableau() {
+  const { cle, sens } = etatMA.tri;
+  const lignes = lignesTableau().sort((a, b) => {
+    const va = a[cle], vb = b[cle];
+    if (va === null && vb === null) return 0;
+    if (va === null) return 1;            // valeurs absentes toujours en bas
+    if (vb === null) return -1;
+    return typeof va === "string" ? sens * va.localeCompare(vb, "fr") : sens * (va - vb);
+  });
+
+  document.querySelector("#tableau-donnees tbody").innerHTML = lignes.map(l => `
+      <tr${l.miseEnAvant ? ' class="ligne-ville"' : ""}>${COLONNES_TABLEAU.map(c => {
+        const v = l[c.cle];
+        const texte = v === null ? "—" : (c.f ? c.f(v) : v);
+        return `<td${c.f ? ' class="num"' : ""}>${echapperHTML(texte)}</td>`;
+      }).join("")}</tr>`).join("");
+
+  document.querySelectorAll("#tableau-donnees th[data-cle]").forEach(th => {
+    th.classList.toggle("tri-croissant", th.dataset.cle === cle && sens === 1);
+    th.classList.toggle("tri-decroissant", th.dataset.cle === cle && sens === -1);
+  });
+}
+
+function initialiserTriTableau() {
+  document.querySelectorAll("#tableau-donnees th[data-cle]").forEach(th => {
+    th.addEventListener("click", () => {
+      const cle = th.dataset.cle;
+      etatMA.tri = { cle, sens: etatMA.tri.cle === cle ? -etatMA.tri.sens : 1 };
+      dessinerTableau();
+    });
+  });
+}
+
+function telechargerCSV() {
+  const entetes = ["Gare Paris", "Gare province", "Distance (km)",
+    "MAX ACTIF €/mois", "MAX ACTIF trains/j depuis Paris (lun-jeu)", "MAX ACTIF trains/j vers Paris (lun-jeu)", "MAX ACTIF €/train quotidien",
+    "MAX ACTIF+ €/mois", "MAX ACTIF+ trains/j depuis Paris (7 j)", "MAX ACTIF+ trains/j vers Paris (7 j)", "MAX ACTIF+ €/train quotidien"];
+  const cellule = v => (v === null ? "" : typeof v === "number" ? String(Math.round(v * 100) / 100).replace(".", ",") : `"${String(v).replace(/"/g, '""')}"`);
+  const lignes = DONNEES_MAX_ACTIF.liaisons.map(l => {
+    const parTrain = abo => {
+      const n = l.trains[abo].aller + l.trains[abo].retour;
+      return l.prix[abo] !== null && n > 0 ? l.prix[abo] / n : null;
+    };
+    const actif = l.prix.actif !== null;
+    return [l.gareParis, l.gare, l.distanceKm,
+      l.prix.actif, actif ? l.trains.actif.aller : null, actif ? l.trains.actif.retour : null, parTrain("actif"),
+      l.prix.actifPlus, l.trains.actifPlus.aller, l.trains.actifPlus.retour, parTrain("actifPlus")].map(cellule).join(";");
+  });
+  const contenu = "﻿" + [entetes.join(";"), ...lignes].join("\r\n");
+  const lien = document.createElement("a");
+  lien.href = URL.createObjectURL(new Blob([contenu], { type: "text/csv;charset=utf-8" }));
+  lien.download = `max-actif-donnees-${DONNEES_MAX_ACTIF.dateReleve}.csv`;
+  lien.click();
+  URL.revokeObjectURL(lien.href);
+}
+
+
+// ============================================
+// DESSIN GLOBAL, BOUTONS ET RÉSUMÉ
+// ============================================
+
+function dessinerTout() {
+  const nom = NOMS_ABONNEMENT[etatMA.abonnement];
+
+  dessinerFocus();
+
+  dessinerHistogramme("prixKm", l => l.prixKm,
+    `${nom} — € par mois et par km`, v => `${formatEuros(v, 2)} par km`);
+
+  dessinerHistogramme("prixTrain", l => l.prixTrain,
+    `${nom} — € par mois et par train quotidien`, v => `${formatEuros(v, 1)} par train quotidien`);
+
+  dessinerNuage();
+  dessinerTableau();
+  mettreAJourResume();
+  mettreAJourLegende();
+}
 
 function changerAbonnement(abo) {
   etatMA.abonnement = abo;
@@ -268,6 +580,15 @@ function changerAbonnement(abo) {
 function changerGare(gare) {
   etatMA.gare = gare;
   construireBoutonsGares();
+  dessinerTout();
+}
+
+function basculerToutAfficher() {
+  etatMA.toutAfficher = !etatMA.toutAfficher;
+  document.querySelectorAll(".btn-toutes-liaisons").forEach(b => {
+    b.textContent = etatMA.toutAfficher ? "Vue compacte" : "Afficher toutes les liaisons";
+    b.classList.toggle("actif", etatMA.toutAfficher);
+  });
   dessinerTout();
 }
 
@@ -308,6 +629,16 @@ function mettreAJourResume() {
   document.getElementById("resume-abonnement").textContent = texte;
 }
 
+function mettreAJourLegende() {
+  const ville = VILLES_FOCUS.find(v => v.gare === etatMA.ville);
+  document.getElementById("legende-mises-en-avant").textContent = ville ? ville.libelle : etatMA.ville;
+  const nb = liaisonsVisibles().length;
+  document.getElementById("legende-compacte").textContent =
+    !etatMA.toutAfficher && nb > 2 * NB_COMPACT + 3
+      ? `· Vue compacte : ${NB_COMPACT} liaisons les moins intéressantes, ${NB_COMPACT} les plus intéressantes et la ville choisie`
+      : "";
+}
+
 
 // ============================================
 // EXPORT JPG
@@ -332,8 +663,9 @@ function initialiserPageMaxActif() {
   document.getElementById("info-date-releve").textContent =
     new Date(a, m - 1, j).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   document.getElementById("info-debut-validite").textContent = DONNEES_MAX_ACTIF.debutValidite;
-  document.getElementById("legende-mises-en-avant").textContent = LIAISONS_MISES_EN_AVANT.join(", ");
+  construireMenuVilles();
   construireBoutonsGares();
+  initialiserTriTableau();
   dessinerTout();
 }
 
