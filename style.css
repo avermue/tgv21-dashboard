@@ -453,6 +453,18 @@ main {
   padding: 12px 16px;
   box-shadow: var(--ombre-carte);
   margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "filtres outil"
+    "resume  outil";
+  align-items: start;
+  gap: 12px 24px;
+}
+
+/* Colonne de gauche de la barre : abonnement et gares */
+.filtres-max-actif {
+  grid-area: filtres;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -507,8 +519,65 @@ main {
   border-color: var(--rouge-max-actif-clair);
 }
 
+/* Outil « A/R par semaine » : encadré rouge, colonne de droite de la barre, indépendant du reste de la page */
+.outil-ar {
+  grid-area: outil;
+  border: 2px solid var(--rouge-max-actif);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.abo-actif-plus .outil-ar {
+  border-color: var(--rouge-max-actif-clair);
+}
+
+.ligne-curseur-ar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.ligne-curseur-ar input[type="range"] {
+  flex: 1 1 80px;
+  min-width: 70px;
+  max-width: 130px;
+  accent-color: var(--rouge-max-actif);
+  cursor: pointer;
+}
+
+.abo-actif-plus .ligne-curseur-ar input[type="range"] {
+  accent-color: var(--rouge-max-actif-clair);
+}
+
+.valeur-ar {
+  min-width: 2em;
+  font-weight: 700;
+  font-size: 1.1em;
+  color: var(--rouge-max-actif);
+}
+
+.prix-trajet-ar {
+  margin: 0;
+  font-size: 0.95em;
+}
+
+.prix-trajet-ar strong {
+  font-size: 1.15em;
+  color: var(--rouge-max-actif);
+}
+
+.detail-ar {
+  margin: 0;
+  font-size: 0.78em;
+  color: var(--gris-discret);
+}
+
 .resume-abonnement {
-  flex-basis: 100%;
+  grid-area: resume;
   margin: 0;
   font-size: 0.9em;
   color: #555;
@@ -843,6 +912,22 @@ main {
 
   .grille-focus-bas {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Fenêtre moyenne ou étroite : l'outil A/R passe sous les filtres (à gauche, à sa largeur), puis le résumé */
+@media (max-width: 1400px) {
+  #barre-max-actif {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "filtres"
+      "outil"
+      "resume";
+  }
+
+  .outil-ar {
+    justify-self: start;
+    max-width: 100%;
   }
 }
 
