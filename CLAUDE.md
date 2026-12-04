@@ -188,14 +188,23 @@ et le dit dans son pied de page. Pour mettre à jour : refaire le relevé et rem
 
 Exclus du comptage : OUIGO, TER, Intercités (accès dépendant des régions), ICE / TGV franco-allemands (non confirmés).
 
-### Graphiques
+### Contenu de la page (de haut en bas)
 
-- Histogrammes horizontaux triés **du moins intéressant (en haut) au plus intéressant (en bas)** :
-  prix au km, prix par train quotidien (A+R), nombre de trains par jour (A+R), prix mensuel
-  (infobulle : prix par trajet si le quota 250 / 450 est utilisé en entier)
-- Nuage de points prix mensuel / distance
-- Liaisons mises en avant (autre couleur) : constante `LIAISONS_MISES_EN_AVANT` dans `maxactif.js` (Montbard)
-- Boutons : abonnement (MAX ACTIF / MAX ACTIF+) et gare parisienne (filtre)
+- **Barre de sélection** : abonnement (MAX ACTIF / MAX ACTIF+) et filtre par gare parisienne
+- **Focus sur une ville** (menu déroulant, constante `VILLES_FOCUS` : Montbard, Dijon, Besançon Franche-Comté TGV),
+  comparée aux liaisons de `GARE_REFERENCE_FOCUS` (Paris Gare de Lyon) et à toutes les liaisons de l'abonnement :
+  - 3 jauges demi-cercle (prix au km, prix par train quotidien, indice de service) : part des autres liaisons devancées, rangs
+  - indice de service = distance × trains par jour (A+R) / prix mensuel (km de train par jour pour 1 € d'abonnement)
+  - barres côte à côte « ville / moyenne gare de Lyon / moyenne toutes liaisons » (prix, distance, trains/jour),
+    avec à leur droite les chiffres clés (prix annuel, prix par trajet à quota plein, trains par sens, Lyria)
+- **Histogrammes horizontaux** triés du moins intéressant (en haut) au plus intéressant (en bas) : prix au km, prix par
+  train quotidien (A+R). Toutes les liaisons sont toujours affichées (le but est de montrer l'inégalité des tarifs),
+  avec un trait pointillé à la moyenne (étiquette au-dessus des barres) et une phrase de constat (écart entre
+  extrêmes, rang de la ville choisie)
+- **Tableau des données brutes** (toutes les liaisons, les deux abonnements), triable par en-tête, export CSV
+  - « non proposé » quand l'abonnement est absent du simulateur (les trains de la liaison restent comptés) ;
+    le champ `note` d'une liaison (ex. Ruffec, aucun TGV direct) est affiché en renvoi numéroté sous le tableau
+- La ville du focus est mise en avant en bleu dans les graphiques et le tableau
 
 ### Couleurs ajoutées (la palette bleue existante est inchangée)
 
@@ -203,4 +212,4 @@ Exclus du comptage : OUIGO, TER, Intercités (accès dépendant des régions), I
 --rouge-max-actif:       #9C0C35;  /* rouge du logo officiel MAX ACTIF */
 --rouge-max-actif-clair: #c4466b;  /* MAX ACTIF+ */
 ```
-La mise en avant (Montbard) utilise `--bleu-principal`.
+La mise en avant (ville du focus) utilise `--bleu-principal`. Exception : la jauge « indice de service » est tricolore (tiers rouge `#d9534f` / jaune `#f0c419` / vert `#3aa655`) avec une aiguille indiquant le niveau.

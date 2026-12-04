@@ -17,7 +17,7 @@
 
     <main>
 
-      <!-- Barre de sélection : abonnement + gare parisienne -->
+      <!-- Barre de sélection : abonnement + gare parisienne + affichage -->
       <nav id="barre-max-actif" aria-label="Choix de l'abonnement et de la gare parisienne">
         <div class="groupe-filtre">
           <span class="label-filtre">Abonnement :</span>
@@ -33,12 +33,61 @@
         <p id="resume-abonnement" class="resume-abonnement"></p>
       </nav>
 
+      <!-- ============================================
+           FOCUS SUR UNE VILLE
+           ============================================ -->
+      <section class="graphique-section" id="section-focus">
+        <div class="entete-focus">
+          <h2>Focus sur une ville</h2>
+          <label class="choix-ville">
+            <span>Ville :</span>
+            <select id="select-ville" onchange="changerVille(this.value)"></select>
+          </label>
+        </div>
+        <p class="sous-titre" id="sous-titre-focus"></p>
+
+        <div class="grille-focus">
+          <div class="carte-jauge">
+            <h3>Prix au kilomètre</h3>
+            <div class="jauge-wrapper"><canvas id="jauge-prixKm"></canvas></div>
+            <p class="valeur-jauge" id="valeur-prixKm"></p>
+            <p class="rangs-jauge" id="rangs-prixKm"></p>
+          </div>
+          <div class="carte-jauge">
+            <h3>Prix par train quotidien</h3>
+            <div class="jauge-wrapper"><canvas id="jauge-prixTrain"></canvas></div>
+            <p class="valeur-jauge" id="valeur-prixTrain"></p>
+            <p class="rangs-jauge" id="rangs-prixTrain"></p>
+          </div>
+          <div class="carte-jauge">
+            <h3>Indice de service</h3>
+            <div class="jauge-wrapper"><canvas id="jauge-service"></canvas></div>
+            <p class="valeur-jauge" id="valeur-service"></p>
+            <p class="rangs-jauge" id="rangs-service"></p>
+            <p class="explication-jauge">distance × trains directs par jour (A+R) ÷ prix mensuel</p>
+          </div>
+        </div>
+        <p class="note-jauge">Jauge : part des liaisons (toutes gares parisiennes) que cette ville devance. 100 % = la plus intéressante. L'indice de service combine les trois critères : plus la liaison est longue et desservie pour un prix donné, plus il est élevé.</p>
+
+        <div class="grille-focus-bas">
+          <div>
+            <h3 class="titre-bloc-focus">Comparaison aux moyennes</h3>
+            <div id="comparaison-moyennes"></div>
+          </div>
+          <div>
+            <h3 class="titre-bloc-focus">Chiffres clés</h3>
+            <ul id="chiffres-cles" class="chiffres-cles"></ul>
+          </div>
+        </div>
+      </section>
+
       <div id="zone-graphiques">
 
         <div id="conteneur-graphiques">
           <section class="graphique-section">
             <h2>Prix au kilomètre</h2>
-            <p class="sous-titre">€ par mois pour 1 km de trajet · du moins intéressant (en haut) au plus intéressant</p>
+            <p class="sous-titre">€ par mois pour 1 km de trajet · du moins intéressant (en haut) au plus intéressant · trait pointillé : moyenne</p>
+            <p class="constat" id="constat-prixKm"></p>
             <div class="boutons-liaison">
               <button class="btn-export" onclick="exporterGraphiqueMA('prixKm', 'max-actif-prix-km')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
             </div>
@@ -49,49 +98,13 @@
 
           <section class="graphique-section">
             <h2>Prix par train quotidien</h2>
-            <p class="sous-titre">€ par mois ÷ trains directs par jour (aller + retour) · du moins intéressant au plus intéressant</p>
+            <p class="sous-titre">€ par mois ÷ trains directs par jour (aller + retour) · du moins intéressant au plus intéressant · trait pointillé : moyenne</p>
+            <p class="constat" id="constat-prixTrain"></p>
             <div class="boutons-liaison">
               <button class="btn-export" onclick="exporterGraphiqueMA('prixTrain', 'max-actif-prix-train')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
             </div>
             <div class="canvas-wrapper hauteur-libre" id="wrap-prixTrain">
               <canvas id="graph-prixTrain"></canvas>
-            </div>
-          </section>
-        </div>
-
-        <div id="conteneur-graphiques-2">
-          <section class="graphique-section">
-            <h2>Nombre de trains directs par jour</h2>
-            <p class="sous-titre">Aller + retour · du moins fréquent (en haut) au plus fréquent</p>
-            <div class="boutons-liaison">
-              <button class="btn-export" onclick="exporterGraphiqueMA('trains', 'max-actif-trains-jour')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
-            </div>
-            <div class="canvas-wrapper hauteur-libre" id="wrap-trains">
-              <canvas id="graph-trains"></canvas>
-            </div>
-          </section>
-
-          <section class="graphique-section">
-            <h2>Prix mensuel</h2>
-            <p class="sous-titre">€ TTC par mois · du plus cher (en haut) au moins cher · infobulle : prix par trajet si le quota annuel est utilisé en entier</p>
-            <div class="boutons-liaison">
-              <button class="btn-export" onclick="exporterGraphiqueMA('prix', 'max-actif-prix-mensuel')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
-            </div>
-            <div class="canvas-wrapper hauteur-libre" id="wrap-prix">
-              <canvas id="graph-prix"></canvas>
-            </div>
-          </section>
-        </div>
-
-        <div id="conteneur-graphiques-3">
-          <section class="graphique-section">
-            <h2>Prix mensuel en fonction de la distance</h2>
-            <p class="sous-titre">Chaque point est une liaison · plus un point est bas et à droite, plus le kilomètre est bon marché</p>
-            <div class="boutons-liaison">
-              <button class="btn-export" onclick="exporterGraphiqueMA('nuage', 'max-actif-prix-distance')" aria-label="Exporter le graphique en JPG">⬇ JPG</button>
-            </div>
-            <div class="canvas-wrapper">
-              <canvas id="graph-nuage"></canvas>
             </div>
           </section>
         </div>
@@ -102,6 +115,42 @@
         </p>
 
       </div>
+
+      <!-- ============================================
+           DONNÉES BRUTES
+           ============================================ -->
+      <section class="graphique-section" id="section-tableau">
+        <div class="entete-focus">
+          <h2>Données brutes</h2>
+          <button class="btn-export" onclick="telechargerCSV()">⬇ CSV</button>
+        </div>
+        <p class="sous-titre">Toutes les liaisons, 2de classe · cliquer sur un en-tête pour trier · « non proposé » : abonnement absent du simulateur SNCF pour cette liaison (les trains qui y circulent restent comptés) · « — » : pas de prix par train</p>
+        <div class="scroll-tableau">
+          <table id="tableau-donnees">
+            <thead>
+              <tr>
+                <th rowspan="2" data-cle="gareParis">Gare Paris</th>
+                <th rowspan="2" data-cle="gare">Gare province</th>
+                <th rowspan="2" data-cle="distanceKm" class="num">Distance (km)</th>
+                <th colspan="4" class="groupe-actif">MAX ACTIF (lun-jeu)</th>
+                <th colspan="4" class="groupe-actif-plus">MAX ACTIF+ (7 jours)</th>
+              </tr>
+              <tr>
+                <th data-cle="prixActif" class="num groupe-actif">€/mois</th>
+                <th data-cle="allerActif" class="num groupe-actif">Trains/j depuis Paris</th>
+                <th data-cle="retourActif" class="num groupe-actif">Trains/j vers Paris</th>
+                <th data-cle="prixTrainActif" class="num groupe-actif">€/train quotidien</th>
+                <th data-cle="prixActifPlus" class="num groupe-actif-plus">€/mois</th>
+                <th data-cle="allerActifPlus" class="num groupe-actif-plus">Trains/j depuis Paris</th>
+                <th data-cle="retourActifPlus" class="num groupe-actif-plus">Trains/j vers Paris</th>
+                <th data-cle="prixTrainActifPlus" class="num groupe-actif-plus">€/train quotidien</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <ul id="notes-tableau" class="notes-tableau"></ul>
+      </section>
 
     </main>
 
@@ -146,8 +195,12 @@
             <p><code>prix mensuel / distance</code>. Un abonnement cher sur une liaison courte ressort en haut.</p>
             <h4>Prix par train quotidien</h4>
             <p><code>prix mensuel / (trains par jour depuis Paris + trains par jour vers Paris)</code>. Mesure le choix d'horaires offert pour le prix payé. Les liaisons sans train direct sont exclues.</p>
-            <h4>Prix par trajet (infobulle du prix mensuel)</h4>
+            <h4>Prix par trajet (focus ville)</h4>
             <p><code>prix mensuel × 12 / quota annuel</code> (250 pour MAX ACTIF, 450 pour MAX ACTIF+) : coût d'un trajet si toutes les réservations sont utilisées.</p>
+            <h4>Indice de service (focus ville)</h4>
+            <p><code>distance × (trains par jour depuis Paris + trains par jour vers Paris) / prix mensuel</code> : kilomètres de train proposés chaque jour pour 1 € d'abonnement mensuel. Il combine prix, distance et fréquence : plus il est élevé, plus le service rendu est important pour le prix payé.</p>
+            <h4>Jauges et moyennes (focus ville)</h4>
+            <p>Jauge : part des autres liaisons de l'abonnement choisi que la ville devance (prix au km et prix par train : moins cher ; indice de service : plus élevé). Moyennes : simples, sur les liaisons de Paris Gare de Lyon d'une part, sur toutes les liaisons d'autre part. Ruffec (aucun train direct) est exclu du prix par train.</p>
           </section>
 
           <section class="footer-block">
