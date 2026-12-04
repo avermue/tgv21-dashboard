@@ -454,6 +454,15 @@ main {
   box-shadow: var(--ombre-carte);
   margin-bottom: 20px;
   display: flex;
+  align-items: flex-start;
+  gap: 16px 24px;
+}
+
+/* Colonne de gauche de la barre : abonnement, gares et résumé */
+.filtres-max-actif {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 28px;
@@ -507,9 +516,9 @@ main {
   border-color: var(--rouge-max-actif-clair);
 }
 
-/* Outil « A/R par semaine » : encadré rouge, calé à droite de la barre, indépendant du reste de la page */
+/* Outil « A/R par semaine » : encadré rouge, colonne de droite de la barre, indépendant du reste de la page */
 .outil-ar {
-  margin-left: auto;
+  flex: 0 0 auto;
   border: 2px solid var(--rouge-max-actif);
   border-radius: 8px;
   padding: 8px 12px;
@@ -897,6 +906,14 @@ main {
 
   .grille-focus-bas {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Fenêtre moyenne ou étroite : l'outil A/R passe sous les filtres, sur toute la largeur */
+@media (max-width: 1000px) {
+  #barre-max-actif {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 

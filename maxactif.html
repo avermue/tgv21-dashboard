@@ -19,16 +19,20 @@
 
       <!-- Barre de sélection : abonnement + gare parisienne + affichage -->
       <nav id="barre-max-actif" aria-label="Choix de l'abonnement et de la gare parisienne">
-        <div class="groupe-filtre">
-          <span class="label-filtre">Abonnement :</span>
-          <div class="boutons-filtre" id="boutons-abonnement">
-            <button id="abo-actif" class="actif" onclick="changerAbonnement('actif')">MAX ACTIF</button>
-            <button id="abo-actifPlus" onclick="changerAbonnement('actifPlus')">MAX ACTIF+</button>
+        <!-- Colonne de gauche : filtres et résumé ; colonne de droite : outil A/R -->
+        <div class="filtres-max-actif">
+          <div class="groupe-filtre">
+            <span class="label-filtre">Abonnement :</span>
+            <div class="boutons-filtre" id="boutons-abonnement">
+              <button id="abo-actif" class="actif" onclick="changerAbonnement('actif')">MAX ACTIF</button>
+              <button id="abo-actifPlus" onclick="changerAbonnement('actifPlus')">MAX ACTIF+</button>
+            </div>
           </div>
-        </div>
-        <div class="groupe-filtre">
-          <span class="label-filtre">Gare parisienne :</span>
-          <div class="boutons-filtre" id="boutons-gare"></div>
+          <div class="groupe-filtre">
+            <span class="label-filtre">Gare parisienne :</span>
+            <div class="boutons-filtre" id="boutons-gare"></div>
+          </div>
+          <p id="resume-abonnement" class="resume-abonnement"></p>
         </div>
         <!-- Petit outil indépendant : ne modifie que le prix par trajet affiché dans son encadré -->
         <div class="outil-ar" role="group" aria-labelledby="titre-outil-ar">
@@ -42,7 +46,6 @@
           <p id="prix-trajet-ar" class="prix-trajet-ar" aria-live="polite"></p>
           <p id="detail-ar" class="detail-ar"></p>
         </div>
-        <p id="resume-abonnement" class="resume-abonnement"></p>
       </nav>
 
       <!-- ============================================
