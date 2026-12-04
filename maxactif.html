@@ -30,6 +30,14 @@
           <span class="label-filtre">Gare parisienne :</span>
           <div class="boutons-filtre" id="boutons-gare"></div>
         </div>
+        <div class="groupe-filtre groupe-rythme">
+          <label class="label-filtre" for="curseur-ar">A/R par semaine :</label>
+          <input type="range" id="curseur-ar" min="0.5" max="2.5" step="0.5" value="2.5"
+                 oninput="changerAllersRetours(this.value)"
+                 aria-describedby="detail-ar">
+          <output id="valeur-ar" for="curseur-ar" class="valeur-ar">2,5</output>
+          <span id="detail-ar" class="detail-ar"></span>
+        </div>
         <p id="resume-abonnement" class="resume-abonnement"></p>
       </nav>
 
@@ -196,7 +204,7 @@
             <h4>Prix par train quotidien</h4>
             <p><code>prix mensuel / (trains par jour depuis Paris + trains par jour vers Paris)</code>. Mesure le choix d'horaires offert pour le prix payé. Les liaisons sans train direct sont exclues.</p>
             <h4>Prix par trajet (focus ville)</h4>
-            <p><code>prix mensuel × 12 / quota annuel</code> (250 pour MAX ACTIF, 450 pour MAX ACTIF+) : coût d'un trajet si toutes les réservations sont utilisées.</p>
+            <p><code>prix mensuel × 12 / (A/R par semaine × 2 × 47 semaines)</code> : coût d'un trajet au rythme choisi avec le curseur « A/R par semaine », par pas de 0,5 (2,5 = 2 A/R certaines semaines, 3 d'autres). On compte 47 semaines de déplacement par an (52 semaines moins 5 semaines de congés). Le curseur est plafonné pour rester dans le quota annuel de réservations (1 A/R = 2 réservations) : 2,5 A/R par semaine pour MAX ACTIF (235 trajets sur 250), 4,5 pour MAX ACTIF+ (423 trajets sur 450).</p>
             <h4>Indice de service (focus ville)</h4>
             <p><code>distance × (trains par jour depuis Paris + trains par jour vers Paris) / prix mensuel</code> : kilomètres de train proposés chaque jour pour 1 € d'abonnement mensuel. Il combine prix, distance et fréquence : plus il est élevé, plus le service rendu est important pour le prix payé.</p>
             <h4>Jauges et moyennes (focus ville)</h4>

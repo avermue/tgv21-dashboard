@@ -35,11 +35,28 @@ const GARES_PARIS_COURTES = {
   "Paris Montparnasse": "Paris Mtp"
 };
 
+// Rythme de déplacement de la personne (curseur « Allers-retours par semaine »)
+// Semaines de déplacement par an : 52 semaines moins 5 semaines de congés
+const SEMAINES_DEPLACEMENT_PAR_AN = 47;
+const PAS_ALLERS_RETOURS = 0.5;
+
+// Nombre maximal d'A/R par semaine, au pas de 0,5, sans dépasser le quota annuel de réservations
+// (1 A/R = 2 réservations) : 2,5 pour MAX ACTIF (250), 4,5 pour MAX ACTIF+ (450)
+function maxAllersRetours(abo) {
+  const max = DONNEES_MAX_ACTIF.quota[abo] / (2 * SEMAINES_DEPLACEMENT_PAR_AN);
+  return Math.floor(max / PAS_ALLERS_RETOURS) * PAS_ALLERS_RETOURS;
+}
+
+// Trajets (allers simples) par an pour un nombre d'A/R par semaine
+const trajetsParAn = ar => ar * 2 * SEMAINES_DEPLACEMENT_PAR_AN;
+
 const etatMA = {
   abonnement: "actif",            // "actif" | "actifPlus"
   gare: "toutes",                 // "toutes" | nom complet de la gare parisienne
   ville: VILLES_FOCUS[0].gare,    // ville du focus, mise en avant dans les graphiques
-  tri: { cle: "gareParis", sens: 1 }
+  tri: { cle: "gareParis", sens: 1 },
+  // A/R par semaine, mémorisé pour chaque abonnement (par défaut : le maximum autorisé)
+  allersRetours: { actif: maxAllersRetours("actif"), actifPlus: maxAllersRetours("actifPlus") }
 };
 
 const graphiquesMA = {};
@@ -63,7 +80,8 @@ function indicateurs(l, abo) {
     trainsJour,
     prixKm: prix / l.distanceKm,
     prixTrain: trainsJour > 0 ? prix / trainsJour : null,
-    prixTrajet: prix * 12 / DONNEES_MAX_ACTIF.quota[abo],
+    // Coût d'un trajet au rythme choisi (abonnement payé 12 mois)
+    prixTrajet: prix * 12 / trajetsParAn(etatMA.allersRetours[abo]),
     // Indice de service : km de trajet × trains directs par jour (A+R), pour 1 € d'abonnement mensuel
     indiceService: l.distanceKm * trainsJour / prix,
     miseEnAvant: l.gare === etatMA.ville
@@ -418,7 +436,7 @@ function dessinerFocus() {
   // Chiffres clés
   const items = [
     `<strong>${formatEuros(ville.prixMois)}</strong> par mois, soit <strong>${formatEuros(ville.prixMois * 12)}</strong> par an`,
-    `<strong>${formatEuros(ville.prixTrajet, 2)}</strong> par trajet si les ${DONNEES_MAX_ACTIF.quota[abo]} réservations annuelles sont utilisées`,
+    `<strong>${formatEuros(ville.prixTrajet, 2)}</strong> par trajet à ${formatNombre(etatMA.allersRetours[abo])} A/R par semaine (${formatNombre(trajetsParAn(etatMA.allersRetours[abo]), 0)} trajets par an sur les ${DONNEES_MAX_ACTIF.quota[abo]} autorisés)`,
     `<strong>${formatNombre(ville.trainsAller)}</strong> trains directs par jour depuis Paris, <strong>${formatNombre(ville.trainsRetour)}</strong> vers Paris (${abo === "actif" ? "lundi-jeudi" : "moyenne sur 7 jours"})`
   ];
   if (ville.lyria) items.push("Comprend des TGV Lyria, acceptés avec l'abonnement");
@@ -566,6 +584,7 @@ function dessinerTout() {
     `${nom} — € par mois et par train quotidien`, v => `${formatEuros(v, 1)} par train quotidien`);
 
   dessinerTableau();
+  mettreAJourCurseurAllersRetours();
   mettreAJourResume();
   mettreAJourLegende();
 }
@@ -580,6 +599,28 @@ function changerAbonnement(abo) {
   }
   construireBoutonsGares();
   dessinerTout();
+}
+
+// Curseur « Allers-retours par semaine » : borné au maximum de l'abonnement affiché
+function mettreAJourCurseurAllersRetours() {
+  const abo = etatMA.abonnement;
+  const max = maxAllersRetours(abo);
+  const valeur = Math.min(etatMA.allersRetours[abo], max);
+  etatMA.allersRetours[abo] = valeur;
+  const curseur = document.getElementById("curseur-ar");
+  curseur.min = PAS_ALLERS_RETOURS;
+  curseur.max = max;
+  curseur.step = PAS_ALLERS_RETOURS;
+  curseur.value = valeur;
+  document.getElementById("valeur-ar").textContent = formatNombre(valeur);
+  document.getElementById("detail-ar").textContent =
+    `${formatNombre(trajetsParAn(valeur), 0)} trajets/an sur ${DONNEES_MAX_ACTIF.quota[abo]} · max ${formatNombre(max)}`;
+}
+
+function changerAllersRetours(valeur) {
+  etatMA.allersRetours[etatMA.abonnement] = Number(valeur);
+  mettreAJourCurseurAllersRetours();
+  dessinerFocus();   // seuls les chiffres clés dépendent du rythme
 }
 
 function changerGare(gare) {

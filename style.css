@@ -507,6 +507,33 @@ main {
   border-color: var(--rouge-max-actif-clair);
 }
 
+/* Curseur « A/R par semaine », calé à droite de la barre */
+.groupe-rythme {
+  margin-left: auto;
+}
+
+.groupe-rythme input[type="range"] {
+  width: 130px;
+  accent-color: var(--rouge-max-actif);
+  cursor: pointer;
+}
+
+.abo-actif-plus .groupe-rythme input[type="range"] {
+  accent-color: var(--rouge-max-actif-clair);
+}
+
+.valeur-ar {
+  min-width: 2em;
+  font-weight: 700;
+  font-size: 1.1em;
+  color: var(--rouge-max-actif);
+}
+
+.detail-ar {
+  font-size: 0.8em;
+  color: var(--gris-discret);
+}
+
 .resume-abonnement {
   flex-basis: 100%;
   margin: 0;
