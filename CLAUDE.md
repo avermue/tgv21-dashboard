@@ -202,6 +202,8 @@ Exclus du comptage : OUIGO, TER, Intercités (accès dépendant des régions), I
   avec un trait pointillé à la moyenne (étiquette au-dessus des barres) et une phrase de constat (écart entre
   extrêmes, rang de la ville choisie)
 - **Tableau des données brutes** (toutes les liaisons, les deux abonnements), triable par en-tête, export CSV
+  - « non proposé » quand l'abonnement est absent du simulateur (les trains de la liaison restent comptés) ;
+    le champ `note` d'une liaison (ex. Ruffec, aucun TGV direct) est affiché en renvoi numéroté sous le tableau
 - La ville du focus est mise en avant en bleu dans les graphiques et le tableau
 
 ### Couleurs ajoutées (la palette bleue existante est inchangée)

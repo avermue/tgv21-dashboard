@@ -124,7 +124,7 @@
           <h2>Données brutes</h2>
           <button class="btn-export" onclick="telechargerCSV()">⬇ CSV</button>
         </div>
-        <p class="sous-titre">Toutes les liaisons, 2de classe · cliquer sur un en-tête pour trier · « — » : abonnement non proposé sur cette liaison</p>
+        <p class="sous-titre">Toutes les liaisons, 2de classe · cliquer sur un en-tête pour trier · « non proposé » : abonnement absent du simulateur SNCF pour cette liaison (les trains qui y circulent restent comptés) · « — » : pas de prix par train</p>
         <div class="scroll-tableau">
           <table id="tableau-donnees">
             <thead>
@@ -149,6 +149,7 @@
             <tbody></tbody>
           </table>
         </div>
+        <ul id="notes-tableau" class="notes-tableau"></ul>
       </section>
 
     </main>

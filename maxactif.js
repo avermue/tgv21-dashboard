@@ -421,13 +421,14 @@ function lignesTableau() {
         gare: l.gare,
         distanceKm: l.distanceKm,
         prixActif: l.prix.actif,
-        allerActif: l.prix.actif !== null ? l.trains.actif.aller : null,
-        retourActif: l.prix.actif !== null ? l.trains.actif.retour : null,
+        allerActif: l.trains.actif.aller,
+        retourActif: l.trains.actif.retour,
         prixTrainActif: parTrain("actif"),
         prixActifPlus: l.prix.actifPlus,
         allerActifPlus: l.trains.actifPlus.aller,
         retourActifPlus: l.trains.actifPlus.retour,
         prixTrainActifPlus: parTrain("actifPlus"),
+        note: l.note || null,
         miseEnAvant: l.gare === etatMA.ville
       };
     });
@@ -436,11 +437,11 @@ function lignesTableau() {
 const COLONNES_TABLEAU = [
   { cle: "gareParis" }, { cle: "gare" },
   { cle: "distanceKm", f: v => formatNombre(v, 0) },
-  { cle: "prixActif", f: v => formatEuros(v) },
+  { cle: "prixActif", f: v => formatEuros(v), vide: "non proposé" },
   { cle: "allerActif", f: v => formatNombre(v, 2) },
   { cle: "retourActif", f: v => formatNombre(v, 2) },
   { cle: "prixTrainActif", f: v => formatEuros(v, 1) },
-  { cle: "prixActifPlus", f: v => formatEuros(v) },
+  { cle: "prixActifPlus", f: v => formatEuros(v), vide: "non proposé" },
   { cle: "allerActifPlus", f: v => formatNombre(v, 2) },
   { cle: "retourActifPlus", f: v => formatNombre(v, 2) },
   { cle: "prixTrainActifPlus", f: v => formatEuros(v, 1) }
@@ -456,12 +457,21 @@ function dessinerTableau() {
     return typeof va === "string" ? sens * va.localeCompare(vb, "fr") : sens * (va - vb);
   });
 
+  // Renvois numérotés vers les notes affichées sous le tableau (ex. gare sans TGV direct)
+  const notes = [];
+  lignes.forEach(l => { if (l.note && !notes.includes(l.note)) notes.push(l.note); });
+
   document.querySelector("#tableau-donnees tbody").innerHTML = lignes.map(l => `
       <tr${l.miseEnAvant ? ' class="ligne-ville"' : ""}>${COLONNES_TABLEAU.map(c => {
         const v = l[c.cle];
+        if (v === null && c.vide) return `<td class="num non-propose">${echapperHTML(c.vide)}</td>`;
         const texte = v === null ? "—" : (c.f ? c.f(v) : v);
-        return `<td${c.f ? ' class="num"' : ""}>${echapperHTML(texte)}</td>`;
+        const renvoi = c.cle === "gare" && l.note ? `<sup class="renvoi">${notes.indexOf(l.note) + 1}</sup>` : "";
+        return `<td${c.f ? ' class="num"' : ""}>${echapperHTML(texte)}${renvoi}</td>`;
       }).join("")}</tr>`).join("");
+
+  document.getElementById("notes-tableau").innerHTML = notes
+    .map((n, i) => `<li><sup>${i + 1}</sup> ${echapperHTML(n)}</li>`).join("");
 
   document.querySelectorAll("#tableau-donnees th[data-cle]").forEach(th => {
     th.classList.toggle("tri-croissant", th.dataset.cle === cle && sens === 1);
@@ -482,17 +492,18 @@ function initialiserTriTableau() {
 function telechargerCSV() {
   const entetes = ["Gare Paris", "Gare province", "Distance (km)",
     "MAX ACTIF €/mois", "MAX ACTIF trains/j depuis Paris (lun-jeu)", "MAX ACTIF trains/j vers Paris (lun-jeu)", "MAX ACTIF €/train quotidien",
-    "MAX ACTIF+ €/mois", "MAX ACTIF+ trains/j depuis Paris (7 j)", "MAX ACTIF+ trains/j vers Paris (7 j)", "MAX ACTIF+ €/train quotidien"];
+    "MAX ACTIF+ €/mois", "MAX ACTIF+ trains/j depuis Paris (7 j)", "MAX ACTIF+ trains/j vers Paris (7 j)", "MAX ACTIF+ €/train quotidien", "Remarque"];
   const cellule = v => (v === null ? "" : typeof v === "number" ? String(Math.round(v * 100) / 100).replace(".", ",") : `"${String(v).replace(/"/g, '""')}"`);
   const lignes = DONNEES_MAX_ACTIF.liaisons.map(l => {
     const parTrain = abo => {
       const n = l.trains[abo].aller + l.trains[abo].retour;
       return l.prix[abo] !== null && n > 0 ? l.prix[abo] / n : null;
     };
-    const actif = l.prix.actif !== null;
+    const prix = v => (v === null ? "non proposé" : v);
     return [l.gareParis, l.gare, l.distanceKm,
-      l.prix.actif, actif ? l.trains.actif.aller : null, actif ? l.trains.actif.retour : null, parTrain("actif"),
-      l.prix.actifPlus, l.trains.actifPlus.aller, l.trains.actifPlus.retour, parTrain("actifPlus")].map(cellule).join(";");
+      prix(l.prix.actif), l.trains.actif.aller, l.trains.actif.retour, parTrain("actif"),
+      prix(l.prix.actifPlus), l.trains.actifPlus.aller, l.trains.actifPlus.retour, parTrain("actifPlus"),
+      l.note || null].map(cellule).join(";");
   });
   const contenu = "﻿" + [entetes.join(";"), ...lignes].join("\r\n");
   const lien = document.createElement("a");
