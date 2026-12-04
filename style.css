@@ -453,15 +453,18 @@ main {
   padding: 12px 16px;
   box-shadow: var(--ombre-carte);
   margin-bottom: 20px;
-  display: flex;
-  align-items: flex-start;
-  gap: 16px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "filtres outil"
+    "resume  outil";
+  align-items: start;
+  gap: 12px 24px;
 }
 
-/* Colonne de gauche de la barre : abonnement, gares et résumé */
+/* Colonne de gauche de la barre : abonnement et gares */
 .filtres-max-actif {
-  flex: 1 1 auto;
-  min-width: 0;
+  grid-area: filtres;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -518,7 +521,7 @@ main {
 
 /* Outil « A/R par semaine » : encadré rouge, colonne de droite de la barre, indépendant du reste de la page */
 .outil-ar {
-  flex: 0 0 auto;
+  grid-area: outil;
   border: 2px solid var(--rouge-max-actif);
   border-radius: 8px;
   padding: 8px 12px;
@@ -571,7 +574,7 @@ main {
 }
 
 .resume-abonnement {
-  flex-basis: 100%;
+  grid-area: resume;
   margin: 0;
   font-size: 0.9em;
   color: #555;
@@ -909,11 +912,19 @@ main {
   }
 }
 
-/* Fenêtre moyenne ou étroite : l'outil A/R passe sous les filtres, sur toute la largeur */
-@media (max-width: 1000px) {
+/* Fenêtre moyenne ou étroite : l'outil A/R passe sous les filtres (à gauche, à sa largeur), puis le résumé */
+@media (max-width: 1400px) {
   #barre-max-actif {
-    flex-direction: column;
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "filtres"
+      "outil"
+      "resume";
+  }
+
+  .outil-ar {
+    justify-self: start;
+    max-width: 100%;
   }
 }
 

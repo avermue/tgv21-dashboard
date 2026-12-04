@@ -19,7 +19,8 @@
 
       <!-- Barre de sélection : abonnement + gare parisienne + affichage -->
       <nav id="barre-max-actif" aria-label="Choix de l'abonnement et de la gare parisienne">
-        <!-- Colonne de gauche : filtres et résumé ; colonne de droite : outil A/R -->
+        <!-- Écran large : filtres puis résumé à gauche, outil A/R à droite.
+             Écran plus étroit : filtres, outil A/R, résumé, les uns sous les autres -->
         <div class="filtres-max-actif">
           <div class="groupe-filtre">
             <span class="label-filtre">Abonnement :</span>
@@ -32,7 +33,6 @@
             <span class="label-filtre">Gare parisienne :</span>
             <div class="boutons-filtre" id="boutons-gare"></div>
           </div>
-          <p id="resume-abonnement" class="resume-abonnement"></p>
         </div>
         <!-- Petit outil indépendant : ne modifie que le prix par trajet affiché dans son encadré -->
         <div class="outil-ar" role="group" aria-labelledby="titre-outil-ar">
@@ -46,6 +46,7 @@
           <p id="prix-trajet-ar" class="prix-trajet-ar" aria-live="polite"></p>
           <p id="detail-ar" class="detail-ar"></p>
         </div>
+        <p id="resume-abonnement" class="resume-abonnement"></p>
       </nav>
 
       <!-- ============================================
