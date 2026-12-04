@@ -635,6 +635,11 @@ main {
   color: var(--bleu-principal);
 }
 
+/* Indice de service : jauge et valeur en rouge, pour le distinguer des deux indicateurs de prix */
+#valeur-service {
+  color: var(--rouge-max-actif);
+}
+
 .rangs-jauge {
   margin: 0;
   font-size: 0.85em;
@@ -642,7 +647,9 @@ main {
 }
 
 .note-jauge {
-  margin: 8px 0 0 0;
+  margin: 8px auto 0 auto;
+  max-width: 900px;
+  text-align: center;
   font-size: 0.8em;
   color: var(--gris-discret);
   font-style: italic;

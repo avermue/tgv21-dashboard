@@ -265,7 +265,7 @@ function detailCommun(l) {
 const INDICATEURS_FOCUS = [
   { cle: "prixKm",    sens: 1,  format: v => `${formatEuros(v, 2)} / km`,      titre: "Prix au km" },
   { cle: "prixTrain", sens: 1,  format: v => `${formatEuros(v, 1)} / train`,   titre: "Prix par train quotidien" },
-  { cle: "service",   sens: -1, format: v => `${formatNombre(v, 1)} km·train / jour pour 1 €`, titre: "Indice de service" }
+  { cle: "service",   sens: -1, format: v => `${formatNombre(v, 1)} km·train / jour pour 1 €`, titre: "Indice de service", couleur: COULEURS_MA.actif }  // en rouge : indicateur composite, distinct des deux prix
 ];
 
 const valeurIndicateur = (l, cle) => (cle === "service" ? l.indiceService : l[cle]);
@@ -353,13 +353,11 @@ function dessinerFocus() {
     : `${choix.libelle} : liaison non proposée en ${NOMS_ABONNEMENT[abo]}`;
   if (!ville) return;
 
-  const couleur = COULEURS_MA.miseEnAvant;
-
-  // Jauges + rangs
+  // Jauges + rangs (bleu par défaut, couleur propre si l'indicateur en définit une)
   for (const ind of INDICATEURS_FOCUS) {
     const cTout = classement(ville, toutes, ind);
     const cGdl = classement(ville, garesDeLyon, ind);
-    dessinerJauge(ind.cle, cTout.part, couleur);
+    dessinerJauge(ind.cle, cTout.part, ind.couleur || COULEURS_MA.miseEnAvant);
     document.getElementById(`valeur-${ind.cle}`).textContent = ind.format(valeurIndicateur(ville, ind.cle));
     document.getElementById(`rangs-${ind.cle}`).textContent =
       `${cTout.rang}ᵉ sur ${cTout.total} toutes gares · ${cGdl.rang}ᵉ sur ${cGdl.total} gare de Lyon`;
