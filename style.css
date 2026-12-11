@@ -1101,6 +1101,20 @@ main {
   color: #666;
 }
 
+/* Mini tuile « Et le vendredi ? » */
+.mini-tuile {
+  background: var(--blanc);
+  border: 2px solid var(--bleu-principal);
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 0.92em;
+}
+
+.mini-tuile strong {
+  color: var(--bleu-principal);
+  margin-right: 4px;
+}
+
 /* Données brutes */
 .avertissement {
   background: #fff7e6;

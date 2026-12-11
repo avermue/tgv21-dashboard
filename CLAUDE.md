@@ -246,6 +246,7 @@ Sources : GTFS SNCF (export du 3 décembre 2026, jour type mardi 12 janvier 2027
   « 2 h 26 sans arrêt de TGV » (16 h 52-19 h 18, retour après le travail)
 - **Carte** des 13 petites villes à moins de 250 km (vol d'oiseau), tracés réels, pastille = trains/j (A+R, lun-jeu),
   Montbard en bleu ; à droite, deux cases sur toute la hauteur : attente le soir (2 h 26) et taux d'arrêt (24 %)
+- **Mini tuile « Et le vendredi ? »** : Montbard identique au lundi-jeudi, renforts du vendredi ailleurs (Vendôme, Arras, Laval)
 - **Données brutes** : villes avec au moins deux TGV le soir, triées par attente moyenne le soir (décroissante) ;
   colonnes attente matin / soir, distance, trains/j ; les villes à un seul TGV le soir sont masquées (bouton), export CSV
 
