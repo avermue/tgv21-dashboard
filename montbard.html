@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Montbard : la desserte TGV vers Paris</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="page-montbard">
+
+    <header>
+      <h1>Montbard : 4 TGV directs par jour vers Paris</h1>
+      <p>Et 4 dans l'autre sens, du lundi au jeudi. Comment Montbard se situe face aux autres petites villes à moins de 250 km de Paris.</p>
+      <nav class="nav-entete" aria-label="Autres pages">
+        <a class="btn-entete btn-ponctualite" href="index.html">Ponctualité</a>
+        <a class="btn-entete btn-max-actif" href="maxactif.html">Max Actif</a>
+      </nav>
+    </header>
+
+    <main class="montbard-main">
+
+      <!-- Frise : les TGV d'un jour de semaine entre Montbard et Paris -->
+      <section class="carte-montbard">
+        <h2>Une journée de TGV entre Montbard et Paris</h2>
+        <p class="sous-titre">Un jour de semaine type, du lundi au jeudi (horaires SNCF publiés pour la semaine du 11 janvier 2027). Chaque rond gris est un TGV ou un Lyria qui traverse la gare de Montbard sans s'arrêter.</p>
+        <div class="defilement-horizontal">
+          <img class="frise-montbard" src="images/montbard-frise.svg" width="1136" height="252"
+               alt="Frise d'une journée de semaine : vers Paris, TGV à 7 h 05, 8 h 06, 14 h 04 et 17 h 38 ; depuis Paris, TGV à 6 h 52, 14 h 52, 16 h 52 et 19 h 18. 13 TGV par sens traversent Montbard sans s'arrêter. Le soir, 2 h 26 sans arrêt de TGV entre 16 h 52 et 19 h 18." />
+        </div>
+      </section>
+
+      <!-- Carte des petites villes et chiffres clés -->
+      <section class="carte-montbard comparaison-montbard">
+        <div class="colonne-carte">
+          <h2>13 petites villes reliées à Paris en TGV direct, à moins de 250 km</h2>
+          <p class="sous-titre">Chaque ligne rouge suit le réseau ferré jusqu'à une petite ville desservie en TGV direct. La pastille donne le nombre de trains par jour.</p>
+          <img class="carte-villes" src="images/montbard-carte.svg" width="820" height="700"
+               alt="Carte des liaisons TGV directes entre Paris et 13 petites villes à moins de 250 km. Trains par jour, aller et retour : Arras 20, Vendôme 15, Laval 12, Douai 11, Boulogne-sur-Mer 10, Montbard 8, Meuse TGV 8, Lens 7, Valenciennes 7, Béthune 6, Hazebrouck 6, Sablé-sur-Sarthe 5, Châlons-en-Champagne 2." />
+          <p class="note">Petites villes retenues : gares à moins de 250 km de Paris à vol d'oiseau, desservies en TGV direct sur une liaison éligible aux abonnements SNCF de travail, hors grandes agglomérations (Lille, Reims, Le Mans, Tours, Calais, Dunkerque).</p>
+        </div>
+
+        <div class="panneau-stats">
+          <article class="stat stat-bleue">
+            <h3>Attente entre deux TGV, le soir</h3>
+            <p class="stat-chiffre">2 h 26</p>
+            <p>Entre les deux départs de Paris vers Montbard de 16 h à 21 h : <strong>la plus longue attente</strong> des 11 petites villes qui ont au moins deux TGV le soir (les 2 autres n'en ont qu'un). Aucune des 19 gares à moins de 250 km qui ont deux TGV ou plus le soir, grandes villes comprises, n'attend aussi longtemps.</p>
+            <p class="stat-secondaire">Le matin (départs vers Paris de 5 h à 10 h) : 1 h 01 entre les deux TGV.</p>
+          </article>
+
+          <article class="stat stat-rouge">
+            <h3>Taux d'arrêt des TGV</h3>
+            <p class="stat-chiffre">24 %</p>
+            <p>des TGV qui passent par la gare de Montbard s'y arrêtent. Chaque jour, <strong>34 TGV</strong> traversent Montbard : <strong>8 s'arrêtent, 26 ne s'arrêtent pas</strong>.</p>
+            <div class="stat-comparaison">
+              <p>Part des TGV qui s'arrêtent, parmi ceux qui traversent la gare :</p>
+              <dl>
+                <dt>Sablé-sur-Sarthe</dt><dd>13 %</dd>
+                <dt>Vendôme</dt><dd>20 %</dd>
+                <dt class="ville">Montbard</dt><dd class="ville">24 %</dd>
+                <dt>Meuse TGV</dt><dd>26 %</dd>
+                <dt class="autres">Les 9 autres petites villes</dt><dd class="autres">100 %</dd>
+              </dl>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Le vendredi -->
+      <aside class="mini-tuile" aria-label="Et le vendredi ?">
+        <strong>Et le vendredi ?</strong> Montbard garde ses 4 TGV par sens. Ailleurs, des TGV s'ajoutent : 3 de plus à Vendôme, un départ de Paris en plus le soir pour Arras et pour Laval.
+      </aside>
+
+      <!-- Données brutes -->
+      <section class="carte-montbard">
+        <h2>Données brutes</h2>
+        <div class="avertissement" role="note"><strong>Données figées à une date donnée.</strong> Trains comptés dans les horaires SNCF publiés en open data, pour un jour de semaine type (lundi au jeudi, semaine du 11 janvier 2027) : TGV INOUI et Lyria directs depuis ou vers Paris. L'attente moyenne est l'écart moyen entre deux TGV consécutifs : le matin, départs vers Paris de 5 h à 10 h ; le soir, départs de Paris de 16 h à 21 h. Ces chiffres ont pu changer depuis.</div>
+        <div class="defilement-horizontal">
+          <table id="tableau-montbard" class="tableau-montbard">
+            <thead>
+              <tr>
+                <th scope="col">Ville</th>
+                <th scope="col">Gare parisienne</th>
+                <th scope="col" class="num">Attente moyenne le matin<br /><span>vers Paris, 5 h-10 h</span></th>
+                <th scope="col" class="num">Attente moyenne le soir ▼<br /><span>depuis Paris, 16 h-21 h</span></th>
+                <th scope="col" class="num">Distance à vol d'oiseau (km)</th>
+                <th scope="col" class="num">Trains/j depuis Paris</th>
+                <th scope="col" class="num">Trains/j vers Paris</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="ligne-ville"><th scope="row">Montbard</th><td>Paris Gare de Lyon</td><td class="num">1 h 01 <span class="nb-tgv">(2 TGV)</span></td><td class="num fort">2 h 26 <span class="nb-tgv">(2 TGV)</span></td><td class="num">199</td><td class="num">4</td><td class="num">4</td></tr>
+          <tr><th scope="row">Meuse TGV</th><td>Paris Est</td><td class="num">2 h 33 <span class="nb-tgv">(2 TGV)</span></td><td class="num fort">2 h 18 <span class="nb-tgv">(2 TGV)</span></td><td class="num">213</td><td class="num">4</td><td class="num">4</td></tr>
+          <tr><th scope="row">Boulogne-sur-Mer</th><td>Paris Gare du Nord</td><td class="num">3 h 03 <span class="nb-tgv">(2 TGV)</span></td><td class="num fort">1 h 48 <span class="nb-tgv">(3 TGV)</span></td><td class="num">211</td><td class="num">5</td><td class="num">5</td></tr>
+          <tr><th scope="row">Béthune</th><td>Paris Gare du Nord</td><td class="num">1 seul TGV</td><td class="num fort">1 h 33 <span class="nb-tgv">(2 TGV)</span></td><td class="num">184</td><td class="num">3</td><td class="num">3</td></tr>
+          <tr><th scope="row">Hazebrouck</th><td>Paris Gare du Nord</td><td class="num">1 seul TGV</td><td class="num fort">1 h 33 <span class="nb-tgv">(2 TGV)</span></td><td class="num">206</td><td class="num">3</td><td class="num">3</td></tr>
+          <tr><th scope="row">Lens</th><td>Paris Gare du Nord</td><td class="num">1 seul TGV</td><td class="num fort">1 h 33 <span class="nb-tgv">(2 TGV)</span></td><td class="num">175</td><td class="num">4</td><td class="num">3</td></tr>
+          <tr><th scope="row">Arras</th><td>Paris Gare du Nord</td><td class="num">36 min <span class="nb-tgv">(4 TGV)</span></td><td class="num fort">1 h 12 <span class="nb-tgv">(4 TGV)</span></td><td class="num">159</td><td class="num">10</td><td class="num">10</td></tr>
+          <tr><th scope="row">Douai</th><td>Paris Gare du Nord</td><td class="num">44 min <span class="nb-tgv">(2 TGV)</span></td><td class="num fort">1 h 00 <span class="nb-tgv">(2 TGV)</span></td><td class="num">174</td><td class="num">5</td><td class="num">6</td></tr>
+          <tr><th scope="row">Valenciennes</th><td>Paris Gare du Nord</td><td class="num">41 min <span class="nb-tgv">(2 TGV)</span></td><td class="num fort">1 h 00 <span class="nb-tgv">(2 TGV)</span></td><td class="num">185</td><td class="num">4</td><td class="num">3</td></tr>
+          <tr><th scope="row">Laval</th><td>Paris Montparnasse</td><td class="num">1 h 00 <span class="nb-tgv">(3 TGV)</span></td><td class="num fort">59 min <span class="nb-tgv">(2 TGV)</span></td><td class="num">243</td><td class="num">6</td><td class="num">6</td></tr>
+          <tr><th scope="row">Vendôme</th><td>Paris Montparnasse</td><td class="num">36 min <span class="nb-tgv">(3 TGV)</span></td><td class="num fort">51 min <span class="nb-tgv">(6 TGV)</span></td><td class="num">149</td><td class="num">8</td><td class="num">7</td></tr>
+          <tr class="ligne-masquee" hidden><th scope="row">Châlons-en-Champagne</th><td>Paris Est</td><td class="num">1 seul TGV</td><td class="num fort">1 seul TGV</td><td class="num">146</td><td class="num">1</td><td class="num">1</td></tr>
+          <tr class="ligne-masquee" hidden><th scope="row">Sablé-sur-Sarthe</th><td>Paris Montparnasse</td><td class="num">1 seul TGV</td><td class="num fort">1 seul TGV</td><td class="num">226</td><td class="num">3</td><td class="num">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Classement par attente moyenne le soir, de la plus longue à la plus courte. <span id="texte-masquees">Les 2 petites villes qui n'ont qu'un seul TGV le soir sont masquées (Sablé-sur-Sarthe, Châlons-en-Champagne).</span>
+          <button type="button" id="btn-toutes-villes" class="btn-lien" aria-controls="tableau-montbard" aria-expanded="false">Afficher les 13 villes</button>
+          · <button type="button" id="btn-csv-montbard" class="btn-lien">Télécharger le tableau (CSV)</button></p>
+      </section>
+
+    </main>
+
+    <footer id="infos-donnees">
+      <div class="footer-inner">
+
+        <h2>À propos des données</h2>
+
+        <div class="footer-grid">
+
+          <section class="footer-block">
+            <h3>🚆 Horaires et trains</h3>
+            <p>Horaires théoriques SNCF publiés en open data (GTFS, export du 3 décembre 2026), jour de semaine type : mardi 12 janvier 2027, identique du lundi au jeudi.</p>
+            <p>Trains directs <strong>TGV INOUI</strong> et <strong>TGV Lyria</strong> entre la ville et sa gare parisienne, dans les deux sens. Les trains couplés ne sont comptés qu'une fois. OUIGO, TER et Intercités ne sont pas comptés.</p>
+          </section>
+
+          <section class="footer-block">
+            <h3>🗺 Carte et distances</h3>
+            <p>Tracés : fichier des lignes du réseau ferré national de SNCF Réseau (open data). Chaque ligne rouge suit le chemin le plus rapide sur ce réseau, en passant par les arrêts du TGV le plus direct.</p>
+            <p>Distance à vol d'oiseau entre la gare de la ville et sa gare parisienne.</p>
+          </section>
+
+          <section class="footer-block footer-block-large">
+            <h3>📊 Calculs effectués</h3>
+            <h4>Attente moyenne</h4>
+            <p>Écart moyen entre deux TGV consécutifs sur une plage horaire : <code>(dernier départ − premier départ) / (nombre de TGV − 1)</code>. Matin : départs vers Paris de 5 h à 10 h. Soir : départs de Paris de 16 h à 21 h. Avec un seul TGV sur la plage, il n'y a pas d'écart à calculer.</p>
+            <h4>Taux d'arrêt</h4>
+            <p><code>TGV qui s'arrêtent / (TGV qui s'arrêtent + TGV qui passent sans s'arrêter)</code>, sur une journée, dans les deux sens, tous TGV INOUI et Lyria confondus. Un TGV est compté comme « passant » quand le chemin le plus rapide entre deux de ses arrêts, sur le réseau SNCF Réseau, passe à moins de 250 m de la gare. Pour Montbard, ce sont les TGV entre Paris et Dijon ou au-delà, qui quittent la LGV avant Montbard.</p>
+            <h4>Frise</h4>
+            <p>Heures de départ des TGV qui s'arrêtent. L'heure de passage des TGV qui ne s'arrêtent pas est estimée à partir de leur heure à Paris (à quelques minutes près).</p>
+          </section>
+
+          <section class="footer-block">
+            <h3>⚠ Limites</h3>
+            <ul>
+              <li>Instantané daté : les horaires changent à chaque service annuel et en cours d'année.</li>
+              <li>Le taux d'arrêt repose sur un calcul d'itinéraire : un train qui emprunterait un raccordement évitant la gare serait compté à tort comme passant.</li>
+              <li>La liste des petites villes est un choix : les grandes agglomérations sont exclues de la comparaison.</li>
+            </ul>
+          </section>
+
+        </div>
+
+        <p class="footer-bas">
+          Tableau de bord personnel. Ces données ne viennent pas d'une API en direct : il s'agit d'un relevé figé, daté ci-dessus.
+        </p>
+
+      </div>
+    </footer>
+
+    <script src="montbard.js"></script>
+  </body>
+</html>
