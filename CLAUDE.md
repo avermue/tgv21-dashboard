@@ -32,6 +32,10 @@ tgv21-dashboard/
 ├── maxactif.html        — page « Comparaison des abonnements Max Actif »
 ├── maxactif.js          — graphiques de la page Max Actif
 ├── maxactif-donnees.js  — relevé figé des prix, trains et distances (Max Actif)
+├── montbard.html        — page « Montbard : la desserte TGV vers Paris » (chiffres figés dans le HTML)
+├── montbard.js          — page Montbard : affichage des villes masquées, export CSV du tableau
+├── images/montbard-frise.svg — frise journalière des TGV Montbard ↔ Paris (générée, statique)
+├── images/montbard-carte.svg — carte des 13 petites villes à moins de 250 km (générée, statique)
 └── CLAUDE.md    — ce fichier
 ```
 
@@ -219,3 +223,35 @@ Exclus du comptage : OUIGO, TER, Intercités (accès dépendant des régions), I
 --rouge-max-actif-clair: #c4466b;  /* MAX ACTIF+ */
 ```
 La mise en avant (ville du focus) utilise `--bleu-principal`. Exception : la jauge « indice de service » est tricolore (tiers rouge `#d9534f` / jaune `#f0c419` / vert `#3aa655`) avec une aiguille indiquant le niveau.
+
+---
+
+## Page Montbard (montbard.html)
+
+Accessible par le bouton blanc **Montbard**, sous le premier bouton de l'en-tête de `index.html` et de `maxactif.html`
+(boutons d'en-tête regroupés dans `<nav class="nav-entete">`, empilés à droite, côte à côte sur mobile).
+Page destinée à une association d'usagers : elle ne mentionne pas l'abonnement MAX ACTIF, mais reste limitée aux
+liaisons éligibles (relevé MAX ACTIF) et aux TGV INOUI + Lyria (pas de OUIGO).
+
+### Exception à la règle « aucune donnée codée en dur »
+
+Tout est figé (relevé daté, aucune API) : chiffres écrits dans `montbard.html`, frise et carte en SVG statiques dans `images/`.
+Sources : GTFS SNCF (export du 3 décembre 2026, jour type mardi 12 janvier 2027), fichier « Lignes par type » de SNCF Réseau
+(tracés et calcul des passages). Pour mettre à jour : recalculer et régénérer les deux SVG.
+
+### Contenu (de haut en bas)
+
+- **Frise** : deux voies (Montbard → Paris, Paris → Montbard), heures 5 h-24 h ; pastilles rouges = TGV qui s'arrêtent,
+  ronds gris = TGV qui traversent Montbard sans s'arrêter (heure de passage estimée), plus long écart et
+  « 2 h 26 sans arrêt de TGV » (16 h 52-19 h 18, retour après le travail)
+- **Carte** des 13 petites villes à moins de 250 km (vol d'oiseau), tracés réels, pastille = trains/j (A+R, lun-jeu),
+  Montbard en bleu ; à droite, deux cases sur toute la hauteur : attente le soir (2 h 26) et taux d'arrêt (24 %)
+- **Données brutes** : villes avec au moins deux TGV le soir, triées par attente moyenne le soir (décroissante) ;
+  colonnes attente matin / soir, distance, trains/j ; les villes à un seul TGV le soir sont masquées (bouton), export CSV
+
+### Définitions
+
+- Petites villes : gares éligibles à moins de 250 km de Paris, hors Lille, Reims, Le Mans, Tours, Calais, Dunkerque
+- Attente moyenne : (dernier − premier départ) / (n − 1) ; matin = départs vers Paris 5 h-10 h, soir = départs de Paris 16 h-21 h
+- Taux d'arrêt : TGV qui s'arrêtent / (TGV qui s'arrêtent + TGV qui passent) ; « passe » = chemin le plus rapide entre
+  deux arrêts du train, sur le réseau SNCF Réseau, à moins de 250 m de la gare
