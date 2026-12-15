@@ -25,8 +25,9 @@
         <h2>Une journée de TGV entre Montbard et Paris</h2>
         <p class="sous-titre">Un jour de semaine type, du lundi au jeudi (horaires SNCF publiés pour la semaine du 11 janvier 2027). Chaque rond gris est un TGV ou un Lyria qui traverse la gare de Montbard sans s'arrêter.</p>
         <div class="defilement-horizontal">
-          <img class="frise-montbard" src="images/montbard-frise.svg" width="1136" height="236"
-               alt="Frise d'une journée de semaine : vers Paris, TGV à 7 h 05 (n° 6760), 8 h 06 (n° 6762), 14 h 04 (n° 6704) et 17 h 38 (n° 6706) ; depuis Paris, TGV à 6 h 52 (n° 6741), 14 h 52 (n° 6743), 16 h 52 (n° 6745) et 19 h 18 (n° 6711). 13 TGV par sens traversent Montbard sans s'arrêter. Le soir, 2 h 26 sans arrêt de TGV entre 16 h 52 et 19 h 18." />
+          <!-- <object> et non <img> : les bulles au survol du SVG ne fonctionnent pas dans une <img> -->
+          <object class="frise-montbard" type="image/svg+xml" data="images/montbard-frise.svg" width="1136" height="236" role="img"
+                  aria-label="Frise d'une journée de semaine : vers Paris, TGV à 7 h 05 (n° 6760), 8 h 06 (n° 6762), 14 h 04 (n° 6704) et 17 h 38 (n° 6706) ; depuis Paris, TGV à 6 h 52 (n° 6741), 14 h 52 (n° 6743), 16 h 52 (n° 6745) et 19 h 18 (n° 6711). 13 TGV par sens traversent Montbard sans s'arrêter. Le soir, 2 h 26 sans arrêt de TGV entre 16 h 52 et 19 h 18."></object>
         </div>
       </section>
 
