@@ -242,7 +242,7 @@ Sources : GTFS SNCF (export du 3 décembre 2026, jour type mardi 12 janvier 2027
 ### Contenu (de haut en bas)
 
 - **Frise** : deux voies (Montbard → Paris, Paris → Montbard), heures 5 h-24 h ; pastilles rouges = TGV qui s'arrêtent (étiquette : départ, arrivée, numéro de train),
-  ronds gris = TGV qui traversent Montbard sans s'arrêter (heure de passage estimée, numéro de train au survol ; SVG intégré par `<object>` pour cela), plus long écart et
+  ronds gris = TGV qui traversent Montbard sans s'arrêter (heure de passage estimée, numéro de train et heure de départ de la gare d'origine au survol ; SVG intégré par `<object>` pour cela), plus long écart et
   « 2 h 26 sans arrêt de TGV » (16 h 52-19 h 18, retour après le travail)
 - **Carte** des 13 petites villes à moins de 250 km (vol d'oiseau), tracés réels, pastille = trains/j (A+R, lun-jeu),
   Montbard en bleu ; à droite, deux cases sur toute la hauteur : attente le soir (2 h 26) et taux d'arrêt (24 %)
